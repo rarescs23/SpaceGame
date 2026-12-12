@@ -28,10 +28,10 @@
 
 ## Etapa 1 – Primitive generate în cod (ziua 1)
 - [x] Sferă „glob” (paralele × meridiane) și semisferă θ ∈ [0, π/2]
-- [ ] `CreateBox` – paralelipiped (24 de vârfuri ca să aibă normale corecte pe fețe)
-- [ ] `CreateCone` – vârf + cerc de bază + disc de bază
-- [ ] `CreateTriangularPrism` – 2 triunghiuri + 3 fețe dreptunghiulare
-- [ ] `CreateRect` – dreptunghi 2D pentru bara de viață
+- [x] `CreateBox` – paralelipiped (24 de vârfuri ca să aibă normale corecte pe fețe)
+- [x] `CreateCone` – vârf + cerc de bază + disc de bază
+- [x] `CreateTriangularPrism` – 2 triunghiuri + 3 fețe dreptunghiulare
+- [x] `CreateRect` – dreptunghi 2D pentru bara de viață
 
 **Verificare:** desenează fiecare primitivă separat în scenă și verifică forma din mai multe unghiuri.
 

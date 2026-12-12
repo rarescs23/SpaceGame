@@ -47,6 +47,24 @@ void Tema2::Init()
         Mesh *m = meshes_tema2::CreateSphere("hemisphere", 1.0f, 16, 48, glm::vec3(1), true);
         meshes[m->GetMeshID()] = m;
     }
+    {
+        Mesh *m = meshes_tema2::CreateBox("box", glm::vec3(1));
+        meshes[m->GetMeshID()] = m;
+    }
+    {
+        Mesh *m = meshes_tema2::CreateCone("cone", 32, glm::vec3(1));
+        meshes[m->GetMeshID()] = m;
+    }
+    {
+        Mesh *m = meshes_tema2::CreateTriangularPrism("prism", glm::vec3(1));
+        meshes[m->GetMeshID()] = m;
+    }
+    {
+        Mesh *m = meshes_tema2::CreateRect("rect", glm::vec3(1));
+        meshes[m->GetMeshID()] = m;
+    }
+
+    primitiveTestAngle = 0;
 
     sunAngle = 0;
     planetOrbitAngle = 0;
@@ -86,10 +104,27 @@ void Tema2::Update(float deltaTimeSeconds)
         RenderColored(meshes["sphere"], model, glm::vec3(0.2f, 0.5f, 1.0f));
     }
 
-    // Test semisfera (cockpit) - de sters in Etapa 3
+    // Etapa 1 - verificare primitive: un rand de piese care se rotesc la z = 35.
+    // De sters in Etapa 3, cand le folosim la nava.
+    primitiveTestAngle += deltaTimeSeconds * 0.6f;
     {
-        glm::mat4 model = glm::translate(glm::mat4(1), glm::vec3(0, 0, 35));
-        RenderColored(meshes["hemisphere"], model, glm::vec3(0.6f, 0.9f, 1.0f));
+        struct TestPrim { const char *mesh; glm::vec3 color; };
+        const TestPrim prims[] = {
+            { "hemisphere", glm::vec3(0.6f, 0.9f, 1.0f) },
+            { "box",        glm::vec3(0.8f, 0.8f, 0.85f) },
+            { "cone",       glm::vec3(1.0f, 0.4f, 0.1f) },
+            { "prism",      glm::vec3(0.3f, 0.8f, 0.3f) },
+            { "rect",       glm::vec3(0.9f, 0.2f, 0.3f) },
+        };
+        const int count = sizeof(prims) / sizeof(prims[0]);
+        for (int i = 0; i < count; i++) {
+            float x = (i - (count - 1) / 2.0f) * 5.0f;
+            glm::mat4 model = glm::translate(glm::mat4(1), glm::vec3(x, 0, 35));
+            model = glm::rotate(model, primitiveTestAngle, glm::vec3(0, 1, 0));
+            model = glm::rotate(model, 0.4f, glm::vec3(1, 0, 0));
+            model = glm::scale(model, glm::vec3(2));
+            RenderColored(meshes[prims[i].mesh], model, prims[i].color);
+        }
     }
 }
 

@@ -38,5 +38,8 @@ namespace m1
         // Etapa 2: miscarea corpurilor ceresti (deocamdata doar Soarele + o planeta demo)
         float sunAngle;
         float planetOrbitAngle;
+
+        // Etapa 1: rotatia randului de primitive de test
+        float primitiveTestAngle;
     };
 }   // namespace m1

@@ -14,11 +14,19 @@ namespace meshes_tema2
     Mesh* CreateSphere(const std::string &name, float radius, int stacks, int slices,
                        glm::vec3 color, bool hemisphere = false);
 
-    // TODO (Etapa 3): primitivele navei
-    // Mesh* CreateBox(const std::string &name, glm::vec3 color);
-    // Mesh* CreateCone(const std::string &name, int slices, glm::vec3 color);
-    // Mesh* CreateTriangularPrism(const std::string &name, glm::vec3 color);
+    // Paralelipiped unitate centrat in origine, [-0.5, 0.5]^3.
+    // 24 de varfuri (4 pe fata) ca fiecare fata sa aiba normala ei.
+    Mesh* CreateBox(const std::string &name, glm::vec3 color);
 
-    // TODO (Etapa 8): dreptunghi 2D pentru bara de durabilitate
-    // Mesh* CreateRect(const std::string &name, glm::vec3 color);
+    // Con: baza = cerc de raza 1 in planul z = 0, varful in (0, 0, 1).
+    // Include si discul bazei.
+    Mesh* CreateCone(const std::string &name, int slices, glm::vec3 color);
+
+    // Prisma triunghiulara: triunghiul (-0.5,-0.5) (0.5,-0.5) (0,0.5) in XY,
+    // extrudat pe Z intre -0.5 si 0.5. 2 capace + 3 fete dreptunghiulare.
+    Mesh* CreateTriangularPrism(const std::string &name, glm::vec3 color);
+
+    // Dreptunghi in [0,1] x [0,1] (planul z = 0), ancorat in coltul stanga-jos:
+    // scalat pe X se scurteaza din dreapta (bara de durabilitate).
+    Mesh* CreateRect(const std::string &name, glm::vec3 color);
 }
