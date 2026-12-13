@@ -36,13 +36,13 @@
 **Verificare:** desenează fiecare primitivă separat în scenă și verifică forma din mai multe unghiuri.
 
 ## Etapa 2 – Sistemul solar (zilele 1–2)
-- [ ] `struct CelestialBody { radius, color, orbitRadius, orbitSpeed, angle, spinSpeed, parent }`
-- [ ] Soare în (0,0,0), mai mare decât orice planetă, culoare distinctă, rotit pe OY
-- [ ] ≥ 5 planete: culori + dimensiuni diferite, orbite circulare în planul XOZ
-- [ ] ≥ 1 satelit pe planetă; poziția = poziția curentă a planetei + orbita proprie
-- [ ] Unghiurile cresc cu `viteză * deltaTime`
-- [ ] Spațiu suficient între orbite (de exemplu raze 20, 32, 45, 58, 72; harta are ±100)
-- [ ] Funcție `glm::vec3 WorldPos(body)` – va fi refolosită la coliziuni
+- [x] `struct CelestialBody { radius, color, orbitRadius, orbitSpeed, angle, spinSpeed, parent }`
+- [x] Soare în (0,0,0), mai mare decât orice planetă, culoare distinctă, rotit pe OY
+- [x] ≥ 5 planete: culori + dimensiuni diferite, orbite circulare în planul XOZ
+- [x] ≥ 1 satelit pe planetă; poziția = poziția curentă a planetei + orbita proprie
+- [x] Unghiurile cresc cu `viteză * deltaTime`
+- [x] Spațiu suficient între orbite (de exemplu raze 20, 32, 45, 58, 72; harta are ±100)
+- [x] Funcție `glm::vec3 WorldPos(body)` – va fi refolosită la coliziuni
 
 ## Etapa 3 – Modelul navei (ziua 3)
 - [ ] 6 primitive: corp (box), cockpit (semisferă deasupra), 2 conuri în spate cu baza spre spate, 2 prisme ca aripi

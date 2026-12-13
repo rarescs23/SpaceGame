@@ -2,6 +2,9 @@
 
 #include "components/simple_scene.h"
 #include "lab_m1/Tema2/camera_tema2.h"
+#include "lab_m1/Tema2/CelestialBody.h"
+
+#include <vector>
 
 
 namespace m1
@@ -35,9 +38,11 @@ namespace m1
         tema2::Camera *camera;
         glm::mat4 projectionMatrix;
 
-        // Etapa 2: miscarea corpurilor ceresti (deocamdata doar Soarele + o planeta demo)
-        float sunAngle;
-        float planetOrbitAngle;
+        // Etapa 2: sistemul solar (indexul 0 = Soarele, apoi planete si sateliti)
+        void InitSolarSystem();
+        int AddBody(float radius, glm::vec3 color, float orbitRadius, float orbitSpeed,
+                    float startAngle, float spinSpeed, int parent, bool emissive = false);
+        std::vector<tema2::CelestialBody> bodies;
 
         // Etapa 1: rotatia randului de primitive de test
         float primitiveTestAngle;

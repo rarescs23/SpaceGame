@@ -24,8 +24,8 @@ void Tema2::Init()
 {
     // Camera proprie (din Lab 5); in Etapa 5 devine third-person dupa nava
     camera = new tema2::Camera();
-    camera->Set(glm::vec3(0, 25, 60), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
-    camera->distanceToTarget = glm::length(glm::vec3(0, 25, 60));
+    camera->Set(glm::vec3(0, 80, 130), glm::vec3(0, 0, 0), glm::vec3(0, 1, 0));
+    camera->distanceToTarget = glm::length(glm::vec3(0, 80, 130));
 
     projectionMatrix = glm::perspective(RADIANS(60), window->props.aspectRatio, 0.1f, 500.0f);
 
@@ -66,8 +66,57 @@ void Tema2::Init()
 
     primitiveTestAngle = 0;
 
-    sunAngle = 0;
-    planetOrbitAngle = 0;
+    InitSolarSystem();
+}
+
+
+int Tema2::AddBody(float radius, glm::vec3 color, float orbitRadius, float orbitSpeed,
+                   float startAngle, float spinSpeed, int parent, bool emissive)
+{
+    tema2::CelestialBody b;
+    b.radius = radius;
+    b.color = color;
+    b.orbitRadius = orbitRadius;
+    b.orbitSpeed = orbitSpeed;
+    b.angle = startAngle;
+    b.spinSpeed = spinSpeed;
+    b.spin = 0;
+    b.parent = parent;
+    b.emissive = emissive;
+    bodies.push_back(b);
+    return (int)bodies.size() - 1;
+}
+
+
+void Tema2::InitSolarSystem()
+{
+    bodies.clear();
+
+    // Soarele: in origine, mai mare decat orice planeta, rotit doar pe OY
+    AddBody(6.0f, glm::vec3(1.0f, 0.8f, 0.1f), 0, 0, 0, 0.3f, -1, true);
+
+    // Planete pe orbite 20 / 32 / 45 / 58 / 72 (harta e +-100).
+    // Raza planetei + orbita satelitului + raza satelitului ramane sub jumatate din
+    // distanta dintre doua orbite vecine, ca sistemele sa nu se atinga intre ele.
+    struct PlanetDef {
+        float radius; glm::vec3 color; float orbit, speed, spinSpeed;
+        float moonRadius; glm::vec3 moonColor; float moonOrbit, moonSpeed;
+    };
+    const PlanetDef planets[] = {
+        { 1.5f, glm::vec3(0.75f, 0.55f, 0.40f), 20, 0.50f, 1.0f,  0.4f, glm::vec3(0.70f, 0.70f, 0.70f), 3.0f, 1.2f },
+        { 2.5f, glm::vec3(0.90f, 0.70f, 0.35f), 32, 0.35f, 0.7f,  0.6f, glm::vec3(0.60f, 0.55f, 0.50f), 4.5f, 1.0f },
+        { 3.0f, glm::vec3(0.20f, 0.50f, 1.00f), 45, 0.25f, 0.9f,  0.8f, glm::vec3(0.85f, 0.85f, 0.80f), 5.0f, 0.9f },
+        { 2.0f, glm::vec3(0.85f, 0.30f, 0.20f), 58, 0.18f, 0.8f,  0.5f, glm::vec3(0.55f, 0.45f, 0.40f), 3.5f, 1.4f },
+        { 4.0f, glm::vec3(0.65f, 0.50f, 0.90f), 72, 0.12f, 0.5f,  1.0f, glm::vec3(0.75f, 0.80f, 0.90f), 6.5f, 0.7f },
+    };
+
+    int i = 0;
+    for (const PlanetDef &p : planets) {
+        // Unghiuri de start diferite, ca planetele sa nu porneasca aliniate
+        int planet = AddBody(p.radius, p.color, p.orbit, p.speed, 1.3f * i, p.spinSpeed, 0);
+        AddBody(p.moonRadius, p.moonColor, p.moonOrbit, p.moonSpeed, 0.7f * i, 0.5f, planet);
+        i++;
+    }
 }
 
 
@@ -84,27 +133,20 @@ void Tema2::FrameStart()
 
 void Tema2::Update(float deltaTimeSeconds)
 {
-    sunAngle += deltaTimeSeconds * 0.3f;
-    planetOrbitAngle += deltaTimeSeconds * 0.5f;
-
-    // Soarele: fix in origine, rotatie pe OY
-    {
-        glm::mat4 model = glm::mat4(1);
-        model = glm::rotate(model, sunAngle, glm::vec3(0, 1, 0));
-        model = glm::scale(model, glm::vec3(6));
-        RenderColored(meshes["sphere"], model, glm::vec3(1.0f, 0.8f, 0.1f), true);
+    // Etapa 2: miscarea si desenarea sistemului solar
+    for (tema2::CelestialBody &b : bodies) {
+        b.angle += b.orbitSpeed * deltaTimeSeconds;
+        b.spin += b.spinSpeed * deltaTimeSeconds;
+    }
+    for (int i = 0; i < (int)bodies.size(); i++) {
+        const tema2::CelestialBody &b = bodies[i];
+        glm::mat4 model = glm::translate(glm::mat4(1), tema2::WorldPos(bodies, i));
+        model = glm::rotate(model, b.spin, glm::vec3(0, 1, 0));
+        model = glm::scale(model, glm::vec3(b.radius));
+        RenderColored(meshes["sphere"], model, b.color, b.emissive);
     }
 
-    // Planeta demo pe orbita circulara in planul XOZ (Etapa 2 -> >= 5 planete + sateliti)
-    {
-        glm::mat4 model = glm::mat4(1);
-        model = glm::rotate(model, planetOrbitAngle, glm::vec3(0, 1, 0));
-        model = glm::translate(model, glm::vec3(20, 0, 0));
-        model = glm::scale(model, glm::vec3(2));
-        RenderColored(meshes["sphere"], model, glm::vec3(0.2f, 0.5f, 1.0f));
-    }
-
-    // Etapa 1 - verificare primitive: un rand de piese care se rotesc la z = 35.
+    // Etapa 1 - verificare primitive: un rand de piese care se rotesc deasupra Soarelui.
     // De sters in Etapa 3, cand le folosim la nava.
     primitiveTestAngle += deltaTimeSeconds * 0.6f;
     {
@@ -119,7 +161,7 @@ void Tema2::Update(float deltaTimeSeconds)
         const int count = sizeof(prims) / sizeof(prims[0]);
         for (int i = 0; i < count; i++) {
             float x = (i - (count - 1) / 2.0f) * 5.0f;
-            glm::mat4 model = glm::translate(glm::mat4(1), glm::vec3(x, 0, 35));
+            glm::mat4 model = glm::translate(glm::mat4(1), glm::vec3(x, 20, 0));
             model = glm::rotate(model, primitiveTestAngle, glm::vec3(0, 1, 0));
             model = glm::rotate(model, 0.4f, glm::vec3(1, 0, 0));
             model = glm::scale(model, glm::vec3(2));
