@@ -45,11 +45,11 @@
 - [x] Funcție `glm::vec3 WorldPos(body)` – va fi refolosită la coliziuni
 
 ## Etapa 3 – Modelul navei (ziua 3)
-- [ ] 6 primitive: corp (box), cockpit (semisferă deasupra), 2 conuri în spate cu baza spre spate, 2 prisme ca aripi
-- [ ] 4 culori distincte (corp / cockpit / propulsoare / aripi)
-- [ ] Fiecare piesă are o matrice locală fixă (S, R, T); `model = shipMatrix * localPart`
-- [ ] `Ship::Render(shipMatrix)` refolosit și pentru navele autonome
-- [ ] Alege raza sferei de coliziune a navei (să cuprindă toate piesele)
+- [x] 6 primitive: corp (box), cockpit (semisferă deasupra), 2 conuri în spate cu baza spre spate, 2 prisme ca aripi
+- [x] 4 culori distincte (corp / cockpit / propulsoare / aripi)
+- [x] Fiecare piesă are o matrice locală fixă (S, R, T); `model = shipMatrix * localPart`
+- [x] `Ship::Render(shipMatrix)` refolosit și pentru navele autonome (gata ca funcție; apelată pentru ele în Etapa 6)
+- [x] Alege raza sferei de coliziune a navei (să cuprindă toate piesele)
 
 ## Etapa 4 – Controlul navei (ziua 4)
 - [ ] Stare: `position`, `yaw`; `forward = (sin yaw, 0, cos yaw)` (sau după convenția ta), `right = cross(forward, OY)`

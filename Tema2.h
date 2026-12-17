@@ -43,8 +43,13 @@ namespace m1
         int AddBody(float radius, glm::vec3 color, float orbitRadius, float orbitSpeed,
                     float startAngle, float spinSpeed, int parent, bool emissive = false);
         std::vector<tema2::CelestialBody> bodies;
+        // Pozitia curenta in lume a corpului bodies[index] (refolosita la coliziuni)
+        glm::vec3 WorldPos(int index) const;
 
-        // Etapa 1: rotatia randului de primitive de test
-        float primitiveTestAngle;
+        // Etapa 3: nava (botul pe +z); fiecare piesa = shipMatrix * matricea ei locala
+        void RenderShip(const glm::mat4 &shipMatrix);
+        // Raza sferei de coliziune a navei: cel mai departat punct e varful aripii,
+        // la (2.0, 0, -0.2) -> distanta ~2.01 fata de centru
+        static constexpr float SHIP_RADIUS = 2.1f;
     };
 }   // namespace m1

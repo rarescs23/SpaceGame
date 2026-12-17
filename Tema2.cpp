@@ -4,6 +4,7 @@
 #include <vector>
 #include <string>
 #include <iostream>
+#include <cmath>
 
 using namespace std;
 using namespace m1;
@@ -64,8 +65,6 @@ void Tema2::Init()
         meshes[m->GetMeshID()] = m;
     }
 
-    primitiveTestAngle = 0;
-
     InitSolarSystem();
 }
 
@@ -96,8 +95,9 @@ void Tema2::InitSolarSystem()
     AddBody(6.0f, glm::vec3(1.0f, 0.8f, 0.1f), 0, 0, 0, 0.3f, -1, true);
 
     // Planete pe orbite 20 / 32 / 45 / 58 / 72 (harta e +-100).
-    // Raza planetei + orbita satelitului + raza satelitului ramane sub jumatate din
-    // distanta dintre doua orbite vecine, ca sistemele sa nu se atinga intre ele.
+    // Sistemele vecine nu se ating niciodata: in cel mai rau caz (planete aliniate,
+    // sateliti orientati unul spre altul) distanta dintre orbite minus orbitele
+    // satelitilor ramane mai mare decat suma razelor (cel mai stramt: P2-P3, 3.5 > 1.4).
     struct PlanetDef {
         float radius; glm::vec3 color; float orbit, speed, spinSpeed;
         float moonRadius; glm::vec3 moonColor; float moonOrbit, moonSpeed;
@@ -116,6 +116,70 @@ void Tema2::InitSolarSystem()
         int planet = AddBody(p.radius, p.color, p.orbit, p.speed, 1.3f * i, p.spinSpeed, 0);
         AddBody(p.moonRadius, p.moonColor, p.moonOrbit, p.moonSpeed, 0.7f * i, 0.5f, planet);
         i++;
+    }
+}
+
+
+
+// Pozitia parintelui + punctul de pe orbita. Acelasi sens ca glm::rotate(angle, OY)
+// aplicat lui (orbitRadius, 0, 0). Soarele are orbitRadius = 0, deci ramane in origine.
+glm::vec3 Tema2::WorldPos(int index) const
+{
+    const tema2::CelestialBody &b = bodies[index];
+    glm::vec3 offset(b.orbitRadius * cosf(b.angle), 0, -b.orbitRadius * sinf(b.angle));
+    if (b.parent < 0)
+        return offset;
+    return WorldPos(b.parent) + offset;
+}
+
+
+
+void Tema2::RenderShip(const glm::mat4 &shipMatrix)
+{
+    // 4 culori distincte: corp / cockpit / propulsoare / aripi
+    const glm::vec3 bodyColor(0.75f, 0.75f, 0.8f);
+    const glm::vec3 cockpitColor(0.3f, 0.8f, 1.0f);
+    const glm::vec3 thrusterColor(1.0f, 0.45f, 0.1f);
+    const glm::vec3 wingColor(0.8f, 0.15f, 0.2f);
+
+    // Corp: lungimea pe Z (de la z = -1.25 in spate la z = +1.25 in fata)
+    {
+        glm::mat4 local = glm::scale(glm::mat4(1), glm::vec3(1.2f, 0.5f, 2.5f));
+        RenderColored(meshes["box"], shipMatrix * local, bodyColor);
+    }
+
+    // Cockpit: semisfera asezata pe corp (y = 0.25), mutata spre fata (+z), alungita pe Z
+    {
+        glm::mat4 local = glm::translate(glm::mat4(1), glm::vec3(0, 0.25f, 0.4f));
+        local = glm::scale(local, glm::vec3(0.45f, 0.35f, 0.6f));
+        RenderColored(meshes["hemisphere"], shipMatrix * local, cockpitColor);
+    }
+
+    // side = +1 -> piesa din dreapta (+x), side = -1 -> piesa din stanga (-x)
+    for (float side : { 1.0f, -1.0f }) {
+        // Propulsor: conul are varful in (0,0,1) si baza la z = 0, cu fata spre -z,
+        // deci baza e deja spre spate. Il scalam (raza 0.25, lungime 0.9) si il mutam
+        // in spate: baza la z = -1.75, varful la z = -0.85 (intrat in corp).
+        {
+            glm::mat4 local = glm::translate(glm::mat4(1), glm::vec3(side * 0.35f, 0, -1.75f));
+            local = glm::scale(local, glm::vec3(0.25f, 0.25f, 0.9f));
+            RenderColored(meshes["cone"], shipMatrix * local, thrusterColor);
+        }
+
+        // Aripa: prisma are triunghiul in XY (varful pe +y) si grosimea pe Z.
+        // 1. scale: baza triunghiului 1.6 (devine coarda, pe Z), inaltimea 1.4
+        //    (devine anvergura, spre exterior), grosimea 0.08 (devine pe Y)
+        // 2. rotate pe OZ apoi pe OX: varful (+y) ajunge spre exterior (side * x),
+        //    baza (x) ajunge pe Z, grosimea (z) ajunge pe Y
+        // 3. translate: baza triunghiului lipita de flancul corpului (x = 0.6),
+        //    varful aripii la x = 2.0, putin spre spate (z = -0.2)
+        {
+            glm::mat4 local = glm::translate(glm::mat4(1), glm::vec3(side * 1.3f, 0, -0.2f));
+            local = glm::rotate(local, -side * glm::half_pi<float>(), glm::vec3(1, 0, 0));
+            local = glm::rotate(local, -side * glm::half_pi<float>(), glm::vec3(0, 0, 1));
+            local = glm::scale(local, glm::vec3(1.6f, 1.4f, 0.08f));
+            RenderColored(meshes["prism"], shipMatrix * local, wingColor);
+        }
     }
 }
 
@@ -140,34 +204,14 @@ void Tema2::Update(float deltaTimeSeconds)
     }
     for (int i = 0; i < (int)bodies.size(); i++) {
         const tema2::CelestialBody &b = bodies[i];
-        glm::mat4 model = glm::translate(glm::mat4(1), tema2::WorldPos(bodies, i));
+        glm::mat4 model = glm::translate(glm::mat4(1), WorldPos(i));
         model = glm::rotate(model, b.spin, glm::vec3(0, 1, 0));
         model = glm::scale(model, glm::vec3(b.radius));
         RenderColored(meshes["sphere"], model, b.color, b.emissive);
     }
 
-    // Etapa 1 - verificare primitive: un rand de piese care se rotesc deasupra Soarelui.
-    // De sters in Etapa 3, cand le folosim la nava.
-    primitiveTestAngle += deltaTimeSeconds * 0.6f;
-    {
-        struct TestPrim { const char *mesh; glm::vec3 color; };
-        const TestPrim prims[] = {
-            { "hemisphere", glm::vec3(0.6f, 0.9f, 1.0f) },
-            { "box",        glm::vec3(0.8f, 0.8f, 0.85f) },
-            { "cone",       glm::vec3(1.0f, 0.4f, 0.1f) },
-            { "prism",      glm::vec3(0.3f, 0.8f, 0.3f) },
-            { "rect",       glm::vec3(0.9f, 0.2f, 0.3f) },
-        };
-        const int count = sizeof(prims) / sizeof(prims[0]);
-        for (int i = 0; i < count; i++) {
-            float x = (i - (count - 1) / 2.0f) * 5.0f;
-            glm::mat4 model = glm::translate(glm::mat4(1), glm::vec3(x, 20, 0));
-            model = glm::rotate(model, primitiveTestAngle, glm::vec3(0, 1, 0));
-            model = glm::rotate(model, 0.4f, glm::vec3(1, 0, 0));
-            model = glm::scale(model, glm::vec3(2));
-            RenderColored(meshes[prims[i].mesh], model, prims[i].color);
-        }
-    }
+    // Etapa 3: nava, temporar fixa, in afara orbitelor (cea mai departata ajunge la ~80)
+    RenderShip(glm::translate(glm::mat4(1), glm::vec3(0, 0, 90)));
 }
 
 
