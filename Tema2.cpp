@@ -80,6 +80,9 @@ void Tema2::Init()
     // Etapa 5: pornim cu camera care urmareste nava
     freeCamera = false;
 
+    // Etapa 8: durabilitate maxima la pornire
+    hp = MAX_HP;
+
     // Etapa 6: asteroizi si nave autonome
     srand((unsigned int)time(NULL));
     InitAsteroids();
@@ -375,23 +378,44 @@ void Tema2::PushApart(glm::vec3 &pA, float rA, glm::vec3 &pB, float rB)
 }
 
 
+// Etapa 8: durabilitate - o singura pierdere per contact
+void Tema2::RegisterHit(int id, float damage)
+{
+    touchingNow.insert(id);
+
+    // Era atins si in cadrul anterior -> acelasi contact, nu mai scadem
+    if (touchingPrev.count(id) == 0) {
+        hp -= damage;
+        cout << "Impact (id " << id << "): -" << damage << " -> durabilitate " << hp << endl;
+    }
+}
+
+
 // Etapa 7: coliziuni - toate perechile
 void Tema2::HandleCollisions()
 {
     // Ricoseu fata de un obiect fix: glm::reflect intoarce componenta vitezei de pe normala,
     // doar daca obiectul se apropie (dot < 0), altfel l-am intoarce inapoi spre obstacol.
 
+    // Etapa 8: incepem un cadru nou de contacte
+    touchingNow.clear();
+
     // 1. Nava jucatorului <-> Soare, planete, sateliti: se misca doar nava
+    //    Etapa 8: Soarele (indexul 0) scade 20, planetele si satelitii 15
     for (int i = 0; i < (int)bodies.size(); i++) {
         glm::vec3 bodyPos = WorldPos(i);
-        if (SpheresTouch(shipPos, SHIP_RADIUS, bodyPos, bodies[i].radius)) {
+        if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, bodyPos, bodies[i].radius)) {
+            RegisterHit(i, i == 0 ? DAMAGE_SUN : DAMAGE_BODY);
             PushOut(shipPos, SHIP_RADIUS, bodyPos, bodies[i].radius);
         }
     }
 
     // 2. Nava jucatorului <-> asteroizi: se misca amandoi, iar asteroidul ricoseaza
-    for (tema2::Asteroid &a : asteroids) {
-        if (SpheresTouch(shipPos, SHIP_RADIUS, a.pos, a.radius)) {
+    //    Etapa 8: asteroidul scade 10
+    for (int i = 0; i < (int)asteroids.size(); i++) {
+        tema2::Asteroid &a = asteroids[i];
+        if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, a.pos, a.radius)) {
+            RegisterHit(ID_ASTEROID_BASE + i, DAMAGE_ASTEROID);
             glm::vec3 n = ContactNormal(a.pos, shipPos);    // de la nava spre asteroid
             if (glm::dot(a.velocity, n) < 0) {
                 a.velocity = glm::reflect(a.velocity, n);
@@ -401,8 +425,11 @@ void Tema2::HandleCollisions()
     }
 
     // 3. Nava jucatorului <-> nave autonome: se misca doar nava jucatorului
-    for (tema2::AutoShip &s : autoShips) {
-        if (SpheresTouch(shipPos, SHIP_RADIUS, s.pos, SHIP_RADIUS)) {
+    //    Etapa 8: nava autonoma scade 5
+    for (int i = 0; i < (int)autoShips.size(); i++) {
+        tema2::AutoShip &s = autoShips[i];
+        if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, s.pos, SHIP_RADIUS)) {
+            RegisterHit(ID_AUTOSHIP_BASE + i, DAMAGE_SHIP);
             PushOut(shipPos, SHIP_RADIUS, s.pos, SHIP_RADIUS);
         }
     }
@@ -452,6 +479,9 @@ void Tema2::HandleCollisions()
             }
         }
     }
+
+    // Etapa 8: contactele de acum devin "cadrul anterior" pentru cadrul urmator
+    touchingPrev = touchingNow;
 }
 
 
@@ -529,6 +559,9 @@ void Tema2::Update(float deltaTimeSeconds)
     glm::mat4 shipMatrix = glm::translate(glm::mat4(1), shipPos);
     shipMatrix = glm::rotate(shipMatrix, shipYaw, glm::vec3(0, 1, 0));
     RenderShip(shipMatrix);
+
+    // Etapa 8: bara de durabilitate, ultima (peste scena)
+    RenderHUD();
 }
 
 
@@ -538,9 +571,9 @@ void Tema2::FrameEnd()
 }
 
 
-// Etapa 0: desenare cu shader-ul propriu
-void Tema2::RenderColored(Mesh *mesh, const glm::mat4 &modelMatrix,
-                          const glm::vec3 &color, bool emissive)
+// Etapa 8: desenare cu matrici date ca parametri (scena: camera; HUD: ecran)
+void Tema2::DrawMesh(Mesh *mesh, const glm::mat4 &modelMatrix, const glm::mat4 &viewMatrix,
+                     const glm::mat4 &projection, const glm::vec3 &color, bool emissive)
 {
     Shader *shader = shaders["Tema2Shader"];
     if (!mesh || !shader || !shader->GetProgramID())
@@ -549,8 +582,8 @@ void Tema2::RenderColored(Mesh *mesh, const glm::mat4 &modelMatrix,
     glUseProgram(shader->program);
 
     glUniformMatrix4fv(glGetUniformLocation(shader->program, "Model"), 1, GL_FALSE, glm::value_ptr(modelMatrix));
-    glUniformMatrix4fv(glGetUniformLocation(shader->program, "View"), 1, GL_FALSE, glm::value_ptr(camera->GetViewMatrix()));
-    glUniformMatrix4fv(glGetUniformLocation(shader->program, "Projection"), 1, GL_FALSE, glm::value_ptr(projectionMatrix));
+    glUniformMatrix4fv(glGetUniformLocation(shader->program, "View"), 1, GL_FALSE, glm::value_ptr(viewMatrix));
+    glUniformMatrix4fv(glGetUniformLocation(shader->program, "Projection"), 1, GL_FALSE, glm::value_ptr(projection));
 
     glUniform3fv(glGetUniformLocation(shader->program, "object_color"), 1, glm::value_ptr(color));
     glUniform3f(glGetUniformLocation(shader->program, "light_position"), 0, 0, 0);
@@ -558,6 +591,48 @@ void Tema2::RenderColored(Mesh *mesh, const glm::mat4 &modelMatrix,
 
     glBindVertexArray(mesh->GetBuffers()->m_VAO);
     glDrawElements(mesh->GetDrawMode(), static_cast<int>(mesh->indices.size()), GL_UNSIGNED_INT, 0);
+}
+
+
+// Etapa 0: desenare in scena, prin camera
+void Tema2::RenderColored(Mesh *mesh, const glm::mat4 &modelMatrix,
+                          const glm::vec3 &color, bool emissive)
+{
+    DrawMesh(mesh, modelMatrix, camera->GetViewMatrix(), projectionMatrix, color, emissive);
+}
+
+
+// Etapa 8: bara de durabilitate (HUD), desenata peste scena
+void Tema2::RenderHUD()
+{
+    glm::ivec2 resolution = window->GetResolution();
+    glm::mat4 projection = glm::ortho(0.0f, (float)resolution.x, 0.0f, (float)resolution.y);
+    glm::mat4 view = glm::mat4(1);
+
+    // Bara: in coltul stanga-sus, 300 x 20 pixeli
+    const float barWidth = 300.0f;
+    const float barHeight = 20.0f;
+    glm::vec3 barPos(20.0f, resolution.y - 40.0f, 0);
+
+    float fraction = glm::clamp(hp, 0.0f, MAX_HP) / MAX_HP;    // intre 0 si 1
+
+    glDisable(GL_DEPTH_TEST);
+
+    // Fundalul: latime fixa
+    {
+        glm::mat4 model = glm::translate(glm::mat4(1), barPos);
+        model = glm::scale(model, glm::vec3(barWidth, barHeight, 1));
+        DrawMesh(meshes["rect"], model, view, projection, glm::vec3(0.25f, 0.25f, 0.25f), true);
+    }
+
+    // Umplerea: latimea proportionala cu durabilitatea, se scurteaza din dreapta
+    {
+        glm::mat4 model = glm::translate(glm::mat4(1), barPos);
+        model = glm::scale(model, glm::vec3(barWidth * fraction, barHeight, 1));
+        DrawMesh(meshes["rect"], model, view, projection, glm::vec3(0.2f, 0.85f, 0.3f), true);
+    }
+
+    glEnable(GL_DEPTH_TEST);
 }
 
 

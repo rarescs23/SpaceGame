@@ -6,6 +6,7 @@
 #include "lab_m1/Tema2/MovingObjects.h"
 
 #include <vector>
+#include <set>
 
 
 namespace m1
@@ -106,5 +107,31 @@ namespace m1
         void PushApart(glm::vec3 &pA, float rA, glm::vec3 &pB, float rB);
         // Verifica toate perechile cerute si separa obiectele care se suprapun
         void HandleCollisions();
+
+        // Etapa 8: durabilitatea navei
+        float hp;
+        static constexpr float MAX_HP = 100.0f;
+        static constexpr float DAMAGE_SHIP = 5.0f;       // contact cu o nava autonoma
+        static constexpr float DAMAGE_ASTEROID = 10.0f;
+        static constexpr float DAMAGE_BODY = 15.0f;      // planeta sau satelit
+        static constexpr float DAMAGE_SUN = 20.0f;
+
+        // Etapa 8: ID-uri unice pentru obiectele pe care le poate atinge nava
+        static constexpr int ID_ASTEROID_BASE = 1000;    // asteroidul i  -> 1000 + i
+        static constexpr int ID_AUTOSHIP_BASE = 2000;    // nava autonoma i -> 2000 + i
+        // Toleranta pentru "inca se ating" (evita pierderi repetate din erori de rotunjire)
+        static constexpr float CONTACT_MARGIN = 0.1f;
+
+        // Etapa 8: obiectele atinse de nava in cadrul curent si in cel anterior
+        std::set<int> touchingNow;
+        std::set<int> touchingPrev;
+        // Noteaza contactul cu obiectul `id`; scade durabilitatea doar la inceputul contactului
+        void RegisterHit(int id, float damage);
+
+        // Etapa 8: desenare cu matrici date (pentru HUD: view identitate + proiectie ortografica)
+        void DrawMesh(Mesh *mesh, const glm::mat4 &modelMatrix, const glm::mat4 &viewMatrix,
+                      const glm::mat4 &projection, const glm::vec3 &color, bool emissive);
+        // Etapa 8: bara de durabilitate, desenata peste scena
+        void RenderHUD();
     };
 }   // namespace m1

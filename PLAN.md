@@ -82,11 +82,11 @@
 - [x] Inelele planetare (dacă le pui) nu au coliziune
 
 ## Etapa 8 – Durabilitate + HUD (ziua 8)
-- [ ] `hp = 100`; penalizări: navă −5, asteroid −10, planetă/satelit −15, Soare −20
-- [ ] **O singură pierdere per contact:** păstrează un `std::set` cu ID-urile obiectelor atinse în cadrul anterior; scazi hp doar la intrarea în contact
-- [ ] Bară HUD: fundal cu lățime fixă + umplere `width * hp/100`, ancorată la stânga (se scurtează din dreapta)
+- [x] `hp = 100`; penalizări: navă −5, asteroid −10, planetă/satelit −15, Soare −20
+- [x] **O singură pierdere per contact:** păstrează un `std::set` cu ID-urile obiectelor atinse în cadrul anterior; scazi hp doar la intrarea în contact
+- [x] Bară HUD: fundal cu lățime fixă + umplere `width * hp/100`, ancorată la stânga (se scurtează din dreapta)
   - desenezi cu proiecție ortografică + view identitate, cu depth test oprit
-- [ ] Se actualizează la impact și revine la 100 la restart
+- [x] Se actualizează la impact și revine la 100 la restart (revenirea la 100: în `ResetGame`, Etapa 9)
 
 ## Etapa 9 – Proiectile, distrugere, spectator (zilele 9–10)
 - [ ] Space (și click stânga, pentru siguranță) → proiectil în fața navei, **în afara** sferei ei de coliziune
