@@ -6,6 +6,7 @@
 #include "utils/glm_utils.h"
 
 
+// Etapa 1: primitive generate in cod (sfera, semisfera, cub, con, prisma, dreptunghi)
 namespace meshes_tema2
 {
     // Sfera "glob": paralele x meridiane, coordonate sferice

@@ -72,14 +72,14 @@
 - [ ] (Opțional) o navă care patrulează circular în jurul unei planete
 
 ## Etapa 7 – Coliziuni (zilele 6–7)
-- [ ] Fiecare obiect are `center + radius`; contact: `distance(c1, c2) <= r1 + r2`
-- [ ] Perechi verificate: navă↔{soare, planete, sateliți, asteroizi, nave autonome};
-      asteroid↔{corpuri cerești, nave, alți asteroizi}; proiectil↔{asteroizi, nave autonome, corpuri cerești}
-- [ ] Separare: `overlap = r1 + r2 - d`; împinge pe direcția `normalize(c1 - c2)`
+- [x] Fiecare obiect are `center + radius`; contact: `distance(c1, c2) <= r1 + r2`
+- [x] Perechi verificate: navă↔{soare, planete, sateliți, asteroizi, nave autonome};
+      asteroid↔{corpuri cerești, nave, alți asteroizi}; proiectil↔{asteroizi, nave autonome, corpuri cerești} (proiectilele: în Etapa 9)
+- [x] Separare: `overlap = r1 + r2 - d`; împinge pe direcția `normalize(c1 - c2)`
   - două obiecte mobile → fiecare câte `overlap / 2`, în sensuri opuse
   - față de un corp ceresc → se mișcă doar nava sau asteroidul
-- [ ] (Recomandat) la asteroizi reflectă și viteza pe normală, ca să nu rămână lipiți
-- [ ] Inelele planetare (dacă le pui) nu au coliziune
+- [x] (Recomandat) la asteroizi reflectă și viteza pe normală, ca să nu rămână lipiți
+- [x] Inelele planetare (dacă le pui) nu au coliziune
 
 ## Etapa 8 – Durabilitate + HUD (ziua 8)
 - [ ] `hp = 100`; penalizări: navă −5, asteroid −10, planetă/satelit −15, Soare −20

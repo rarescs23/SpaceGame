@@ -5,7 +5,7 @@
 
 namespace tema2
 {
-    // Soare, planeta sau satelit. Toate orbitele sunt cercuri in planul XOZ,
+    // Etapa 2: Soare, planeta sau satelit. Toate orbitele sunt cercuri in planul XOZ,
     // in jurul corpului parinte (Soarele sta fix in origine, fara parinte).
     struct CelestialBody
     {

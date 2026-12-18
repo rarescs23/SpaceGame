@@ -5,7 +5,7 @@
 
 namespace tema2
 {
-    // Asteroid: zboara in linie dreapta cu viteza constanta, se intoarce la marginile hartii
+    // Etapa 6: asteroid - zboara in linie dreapta cu viteza constanta, se intoarce la marginile hartii
     struct Asteroid
     {
         glm::vec3 pos;          // centrul (si centrul sferei de coliziune)
@@ -14,7 +14,7 @@ namespace tema2
         glm::vec3 color;
     };
 
-    // Nava autonoma: ca asteroidul, dar zboara la inaltime constanta (velocity.y = 0)
+    // Etapa 6: nava autonoma - ca asteroidul, dar zboara la inaltime constanta (velocity.y = 0)
     // si e desenata cu modelul navei, rotita in directia de zbor
     struct AutoShip
     {

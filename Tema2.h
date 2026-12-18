@@ -5,7 +5,6 @@
 #include "lab_m1/Tema2/CelestialBody.h"
 #include "lab_m1/Tema2/MovingObjects.h"
 
-
 #include <vector>
 
 
@@ -17,6 +16,7 @@ namespace m1
         Tema2();
         ~Tema2();
 
+        // Etapa 0: scena (initializare, cadru, desenare, input)
         void Init() override;
 
      private:
@@ -37,6 +37,7 @@ namespace m1
         void OnWindowResize(int width, int height) override;
 
      protected:
+        // Etapa 0: camera proprie (Lab 5) si proiectia
         tema2::Camera *camera;
         glm::mat4 projectionMatrix;
 
@@ -45,12 +46,12 @@ namespace m1
         int AddBody(float radius, glm::vec3 color, float orbitRadius, float orbitSpeed,
                     float startAngle, float spinSpeed, int parent, bool emissive = false);
         std::vector<tema2::CelestialBody> bodies;
-        // Pozitia curenta in lume a corpului bodies[index] (refolosita la coliziuni)
+        // Etapa 2: pozitia curenta in lume a corpului bodies[index] (refolosita la coliziuni)
         glm::vec3 WorldPos(int index) const;
 
         // Etapa 3: nava (botul pe +z); fiecare piesa = shipMatrix * matricea ei locala
         void RenderShip(const glm::mat4 &shipMatrix);
-        // Raza sferei de coliziune a navei: cel mai departat punct e varful aripii,
+        // Etapa 3: raza sferei de coliziune a navei: cel mai departat punct e varful aripii,
         // la (2.0, 0, -0.2) -> distanta ~2.01 fata de centru
         static constexpr float SHIP_RADIUS = 2.1f;
 
@@ -61,7 +62,7 @@ namespace m1
         static constexpr float SHIP_SPEED = 20.0f;  // unitati / secunda
         static constexpr float SHIP_ROT_SPEED = 2.0f;  // radiani / secunda (~115 grade/s)
 
-        // Directia in care priveste nava (din yaw): botul e pe +z la yaw = 0
+        // Etapa 4: directia in care priveste nava (din yaw): botul e pe +z la yaw = 0
         glm::vec3 ShipForward() const;
 
         // Etapa 5: camera third-person (in spatele si deasupra navei)
@@ -70,14 +71,15 @@ namespace m1
         static constexpr float CAMERA_UP = 4.0f;       // cat de sus sta camera
         static constexpr float CAMERA_AHEAD = 6.0f;    // cat de in fata navei priveste
 
-        // true = camera libera de debug (C comuta); false = camera urmareste nava
+        // Etapa 5: true = camera libera de debug (C comuta); false = camera urmareste nava
         bool freeCamera;
+
         // Etapa 6: limitele hartii (de la -MAP_LIMIT la +MAP_LIMIT pe fiecare axa)
         static constexpr float MAP_LIMIT = 100.0f;
 
-        // Numar aleator in [min, max]
+        // Etapa 6: numar aleator in [min, max]
         float RandomFloat(float min, float max);
-        // Pozitie aleatoare in harta care nu atinge Soarele, planetele, satelitii sau nava
+        // Etapa 6: pozitie aleatoare in harta care nu atinge Soarele, planetele, satelitii sau nava
         glm::vec3 RandomFreePosition(float radius);
 
         // Etapa 6: asteroizi
@@ -85,12 +87,24 @@ namespace m1
         std::vector<tema2::Asteroid> asteroids;
         static constexpr int ASTEROID_COUNT = 12;
 
-        // Intoarce obiectul spre interior cand sfera lui iese din harta pe o axa
+        // Etapa 6: intoarce obiectul spre interior cand sfera lui iese din harta pe o axa
         void BounceInsideMap(glm::vec3 &pos, glm::vec3 &velocity, float radius);
 
         // Etapa 6: nave autonome (zboara la inaltime constanta, orientate pe directia de zbor)
         void InitAutoShips();
         std::vector<tema2::AutoShip> autoShips;
         static constexpr int AUTO_SHIP_COUNT = 3;
+
+        // Etapa 7: coliziuni sfera - sfera
+        // true daca sferele (pA, rA) si (pB, rB) se ating: distanta <= suma razelor
+        bool SpheresTouch(const glm::vec3 &pA, float rA, const glm::vec3 &pB, float rB) const;
+        // Directia de la B spre A, de lungime 1 (in ce sens impingem A)
+        glm::vec3 ContactNormal(const glm::vec3 &pA, const glm::vec3 &pB) const;
+        // Separare cand doar A se misca (B e fix: corp ceresc sau nava autonoma)
+        void PushOut(glm::vec3 &pA, float rA, const glm::vec3 &pB, float rB);
+        // Separare cand ambele se misca: fiecare cate jumatate, in sensuri opuse
+        void PushApart(glm::vec3 &pA, float rA, glm::vec3 &pB, float rB);
+        // Verifica toate perechile cerute si separa obiectele care se suprapun
+        void HandleCollisions();
     };
 }   // namespace m1
