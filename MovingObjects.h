@@ -12,6 +12,12 @@ namespace tema2
         glm::vec3 velocity;     // directia * viteza, in unitati / secunda
         float radius;           // raza sferei (si raza de coliziune)
         glm::vec3 color;
+
+        // Etapa 9: ID fix (nu se schimba cand alti asteroizi sunt eliminati din vector)
+        int id;
+        // Etapa 9: lovit de proiectil -> animatia de disparitie (nu mai participa la coliziuni)
+        bool dying;
+        float dyingTime;        // secunde de la lovitura
     };
 
     // Etapa 6: nava autonoma - ca asteroidul, dar zboara la inaltime constanta (velocity.y = 0)
@@ -20,5 +26,18 @@ namespace tema2
     {
         glm::vec3 pos;
         glm::vec3 velocity;
+
+        // Etapa 9: la fel ca la asteroid
+        int id;
+        bool dying;
+        float dyingTime;
+    };
+
+    // Etapa 9: proiectil - zboara rectiliniu pe directia navei de la lansare
+    struct Projectile
+    {
+        glm::vec3 pos;
+        glm::vec3 direction;    // fixata la lansare, lungime 1
+        float traveled;         // distanta parcursa (dispare la distanta maxima)
     };
 }   // namespace tema2

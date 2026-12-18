@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
+#include <algorithm>
 
 using namespace std;
 using namespace m1;
@@ -82,6 +83,9 @@ void Tema2::Init()
 
     // Etapa 8: durabilitate maxima la pornire
     hp = MAX_HP;
+
+    // Etapa 9: nava exista la pornire
+    shipAlive = true;
 
     // Etapa 6: asteroizi si nave autonome
     srand((unsigned int)time(NULL));
@@ -292,6 +296,11 @@ void Tema2::InitAsteroids()
         // Nuante de maro / gri, diferite pentru fiecare asteroid
         a.color = glm::vec3(RandomFloat(0.4f, 0.7f), RandomFloat(0.3f, 0.55f), RandomFloat(0.2f, 0.45f));
 
+        // Etapa 9: ID fix + nu e lovit la creare
+        a.id = ID_ASTEROID_BASE + i;
+        a.dying = false;
+        a.dyingTime = 0;
+
         asteroids.push_back(a);
     }
 }
@@ -311,6 +320,11 @@ void Tema2::InitAutoShips()
         float angle = RandomFloat(0.0f, 2.0f * glm::pi<float>());
         glm::vec3 direction(sinf(angle), 0, cosf(angle));
         ship.velocity = direction * RandomFloat(8.0f, 12.0f);
+
+        // Etapa 9: ID fix + nu e lovita la creare
+        ship.id = ID_AUTOSHIP_BASE + i;
+        ship.dying = false;
+        ship.dyingTime = 0;
 
         autoShips.push_back(ship);
     }
@@ -396,46 +410,51 @@ void Tema2::HandleCollisions()
 {
     // Ricoseu fata de un obiect fix: glm::reflect intoarce componenta vitezei de pe normala,
     // doar daca obiectul se apropie (dot < 0), altfel l-am intoarce inapoi spre obstacol.
+    // Etapa 9: obiectele lovite de proiectil (dying) nu mai participa la coliziuni.
 
     // Etapa 8: incepem un cadru nou de contacte
     touchingNow.clear();
 
-    // 1. Nava jucatorului <-> Soare, planete, sateliti: se misca doar nava
-    //    Etapa 8: Soarele (indexul 0) scade 20, planetele si satelitii 15
-    for (int i = 0; i < (int)bodies.size(); i++) {
-        glm::vec3 bodyPos = WorldPos(i);
-        if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, bodyPos, bodies[i].radius)) {
-            RegisterHit(i, i == 0 ? DAMAGE_SUN : DAMAGE_BODY);
-            PushOut(shipPos, SHIP_RADIUS, bodyPos, bodies[i].radius);
-        }
-    }
-
-    // 2. Nava jucatorului <-> asteroizi: se misca amandoi, iar asteroidul ricoseaza
-    //    Etapa 8: asteroidul scade 10
-    for (int i = 0; i < (int)asteroids.size(); i++) {
-        tema2::Asteroid &a = asteroids[i];
-        if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, a.pos, a.radius)) {
-            RegisterHit(ID_ASTEROID_BASE + i, DAMAGE_ASTEROID);
-            glm::vec3 n = ContactNormal(a.pos, shipPos);    // de la nava spre asteroid
-            if (glm::dot(a.velocity, n) < 0) {
-                a.velocity = glm::reflect(a.velocity, n);
+    // Etapa 9: o nava distrusa nu mai loveste nimic
+    if (shipAlive) {
+        // 1. Nava jucatorului <-> Soare, planete, sateliti: se misca doar nava
+        //    Etapa 8: Soarele (indexul 0) scade 20, planetele si satelitii 15
+        for (int i = 0; i < (int)bodies.size(); i++) {
+            glm::vec3 bodyPos = WorldPos(i);
+            if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, bodyPos, bodies[i].radius)) {
+                RegisterHit(i, i == 0 ? DAMAGE_SUN : DAMAGE_BODY);
+                PushOut(shipPos, SHIP_RADIUS, bodyPos, bodies[i].radius);
             }
-            PushApart(shipPos, SHIP_RADIUS, a.pos, a.radius);
         }
-    }
 
-    // 3. Nava jucatorului <-> nave autonome: se misca doar nava jucatorului
-    //    Etapa 8: nava autonoma scade 5
-    for (int i = 0; i < (int)autoShips.size(); i++) {
-        tema2::AutoShip &s = autoShips[i];
-        if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, s.pos, SHIP_RADIUS)) {
-            RegisterHit(ID_AUTOSHIP_BASE + i, DAMAGE_SHIP);
-            PushOut(shipPos, SHIP_RADIUS, s.pos, SHIP_RADIUS);
+        // 2. Nava jucatorului <-> asteroizi: se misca amandoi, iar asteroidul ricoseaza
+        //    Etapa 8: asteroidul scade 10
+        for (tema2::Asteroid &a : asteroids) {
+            if (a.dying) continue;
+            if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, a.pos, a.radius)) {
+                RegisterHit(a.id, DAMAGE_ASTEROID);
+                glm::vec3 n = ContactNormal(a.pos, shipPos);    // de la nava spre asteroid
+                if (glm::dot(a.velocity, n) < 0) {
+                    a.velocity = glm::reflect(a.velocity, n);
+                }
+                PushApart(shipPos, SHIP_RADIUS, a.pos, a.radius);
+            }
+        }
+
+        // 3. Nava jucatorului <-> nave autonome: se misca doar nava jucatorului
+        //    Etapa 8: nava autonoma scade 5
+        for (tema2::AutoShip &s : autoShips) {
+            if (s.dying) continue;
+            if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, s.pos, SHIP_RADIUS)) {
+                RegisterHit(s.id, DAMAGE_SHIP);
+                PushOut(shipPos, SHIP_RADIUS, s.pos, SHIP_RADIUS);
+            }
         }
     }
 
     // 4. Asteroizi <-> Soare, planete, sateliti: se misca doar asteroidul, si ricoseaza
     for (tema2::Asteroid &a : asteroids) {
+        if (a.dying) continue;
         for (int i = 0; i < (int)bodies.size(); i++) {
             glm::vec3 bodyPos = WorldPos(i);
             if (SpheresTouch(a.pos, a.radius, bodyPos, bodies[i].radius)) {
@@ -454,6 +473,7 @@ void Tema2::HandleCollisions()
         for (int j = i + 1; j < (int)asteroids.size(); j++) {
             tema2::Asteroid &a = asteroids[i];
             tema2::Asteroid &b = asteroids[j];
+            if (a.dying || b.dying) continue;
             if (SpheresTouch(a.pos, a.radius, b.pos, b.radius)) {
                 glm::vec3 n = ContactNormal(a.pos, b.pos);    // de la b spre a
                 float approach = glm::dot(a.velocity - b.velocity, n);
@@ -469,7 +489,9 @@ void Tema2::HandleCollisions()
     // 6. Asteroizi <-> nave autonome: se misca doar asteroidul (nava isi pastreaza
     //    traseul si inaltimea constanta), iar asteroidul ricoseaza
     for (tema2::Asteroid &a : asteroids) {
+        if (a.dying) continue;
         for (tema2::AutoShip &s : autoShips) {
+            if (s.dying) continue;
             if (SpheresTouch(a.pos, a.radius, s.pos, SHIP_RADIUS)) {
                 glm::vec3 n = ContactNormal(a.pos, s.pos);
                 if (glm::dot(a.velocity, n) < 0) {
@@ -482,6 +504,118 @@ void Tema2::HandleCollisions()
 
     // Etapa 8: contactele de acum devin "cadrul anterior" pentru cadrul urmator
     touchingPrev = touchingNow;
+}
+
+
+// Etapa 9: lansarea unui proiectil
+void Tema2::FireProjectile()
+{
+    glm::vec3 forward = ShipForward();
+
+    tema2::Projectile p;
+    // Imediat in afara sferei de coliziune a navei, ca sa nu o loveasca pe ea
+    p.pos = shipPos + forward * (SHIP_RADIUS + PROJECTILE_RADIUS + 0.1f);
+    p.direction = forward;      // directia de la lansare, ramane fixa
+    p.traveled = 0;
+    projectiles.push_back(p);
+}
+
+
+// Etapa 9: miscarea proiectilelor, primul impact si distanta maxima
+void Tema2::UpdateProjectiles(float deltaTime)
+{
+    for (tema2::Projectile &p : projectiles) {
+        float step = PROJECTILE_SPEED * deltaTime;
+        p.pos += p.direction * step;
+        p.traveled += step;
+
+        bool hit = false;
+
+        // Distanta maxima atinsa -> dispare
+        if (p.traveled > PROJECTILE_MAX_DIST) {
+            hit = true;
+        }
+
+        // Soarele, planetele si satelitii absorb proiectilul
+        for (int i = 0; i < (int)bodies.size() && !hit; i++) {
+            if (SpheresTouch(p.pos, PROJECTILE_RADIUS, WorldPos(i), bodies[i].radius)) {
+                hit = true;
+            }
+        }
+
+        // Asteroid lovit -> intra in animatia de disparitie
+        for (tema2::Asteroid &a : asteroids) {
+            if (hit || a.dying) continue;
+            if (SpheresTouch(p.pos, PROJECTILE_RADIUS, a.pos, a.radius)) {
+                a.dying = true;
+                a.dyingTime = 0;
+                hit = true;
+            }
+        }
+
+        // Nava autonoma lovita -> la fel, si nu mai zboara
+        for (tema2::AutoShip &s : autoShips) {
+            if (hit || s.dying) continue;
+            if (SpheresTouch(p.pos, PROJECTILE_RADIUS, s.pos, SHIP_RADIUS)) {
+                s.dying = true;
+                s.dyingTime = 0;
+                hit = true;
+            }
+        }
+
+        // Marcam proiectilul pentru stergere (traveled negativ = "de sters")
+        if (hit) {
+            p.traveled = -1;
+        }
+    }
+
+    // Stergem proiectilele marcate (nu putem sterge in timp ce parcurgem vectorul)
+    projectiles.erase(std::remove_if(projectiles.begin(), projectiles.end(),
+                                     [](const tema2::Projectile &p) { return p.traveled < 0; }),
+                      projectiles.end());
+}
+
+
+// Etapa 9: animatia de disparitie si eliminarea completa din scena
+void Tema2::UpdateDying(float deltaTime)
+{
+    for (tema2::Asteroid &a : asteroids) {
+        if (a.dying) a.dyingTime += deltaTime;
+    }
+    for (tema2::AutoShip &s : autoShips) {
+        if (s.dying) s.dyingTime += deltaTime;
+    }
+
+    asteroids.erase(std::remove_if(asteroids.begin(), asteroids.end(),
+                                   [](const tema2::Asteroid &a) { return a.dying && a.dyingTime >= DYING_DURATION; }),
+                    asteroids.end());
+    autoShips.erase(std::remove_if(autoShips.begin(), autoShips.end(),
+                                   [](const tema2::AutoShip &s) { return s.dying && s.dyingTime >= DYING_DURATION; }),
+                    autoShips.end());
+}
+
+
+// Etapa 9: restart din modul spectator
+void Tema2::ResetGame()
+{
+    InitSolarSystem();
+
+    // Nava noua intr-un loc liber, cu botul spre Soare
+    shipPos = RandomFreePosition(SHIP_RADIUS);
+    shipYaw = atan2f(-shipPos.x, -shipPos.z);
+
+    // Dupa nava, ca asteroizii si navele autonome sa nu apara peste ea
+    InitAsteroids();
+    InitAutoShips();
+    projectiles.clear();
+
+    hp = MAX_HP;
+    touchingNow.clear();
+    touchingPrev.clear();
+
+    shipAlive = true;
+    freeCamera = false;
+    cout << "Joc nou: durabilitate " << hp << endl;
 }
 
 
@@ -509,13 +643,17 @@ void Tema2::Update(float deltaTimeSeconds)
     }
 
     // Etapa 6: asteroizii - linie dreapta, intoarcere la marginile hartii
+    // Etapa 9: cei loviti nu se mai misca
     for (tema2::Asteroid &a : asteroids) {
+        if (a.dying) continue;
         a.pos += a.velocity * deltaTimeSeconds;
         BounceInsideMap(a.pos, a.velocity, a.radius);
     }
 
     // Etapa 6: navele autonome - la fel, la inaltime constanta
+    // Etapa 9: cele lovite isi inceteaza pilotajul
     for (tema2::AutoShip &s : autoShips) {
+        if (s.dying) continue;
         s.pos += s.velocity * deltaTimeSeconds;
         BounceInsideMap(s.pos, s.velocity, SHIP_RADIUS);
     }
@@ -523,12 +661,25 @@ void Tema2::Update(float deltaTimeSeconds)
     // ---------- 2. Etapa 7: coliziunile (dupa ce s-a miscat tot, inainte de desen) ----------
     HandleCollisions();
 
-    // ---------- 3. Etapa 5: camera, dupa pozitia finala a navei ----------
+    // ---------- 3. Etapa 9: proiectilele (miscare, primul impact, distanta maxima) ----------
+    UpdateProjectiles(deltaTimeSeconds);
+
+    // ---------- 4. Etapa 9: distrugerea navei -> modul spectator ----------
+    if (shipAlive && hp <= 0) {
+        shipAlive = false;
+        freeCamera = true;      // camera ramane unde era si devine libera
+        cout << "Nava distrusa! Mod spectator: click dreapta + WASD/QE + mouse, R = joc nou" << endl;
+    }
+
+    // ---------- 5. Etapa 9: animatiile de disparitie ----------
+    UpdateDying(deltaTimeSeconds);
+
+    // ---------- 6. Etapa 5: camera, dupa pozitia finala a navei ----------
     if (!freeCamera) {
         UpdateFollowCamera();
     }
 
-    // ---------- 4. Desenarea ----------
+    // ---------- 7. Desenarea ----------
 
     // Etapa 2: Soarele, planetele si satelitii
     for (int i = 0; i < (int)bodies.size(); i++) {
@@ -540,25 +691,40 @@ void Tema2::Update(float deltaTimeSeconds)
     }
 
     // Etapa 6: asteroizii - aceeasi sfera unitate, scalata la raza fiecaruia
+    // Etapa 9: cei loviti se micsoreaza de la 1 la 0 in DYING_DURATION secunde
     for (const tema2::Asteroid &a : asteroids) {
+        float scale = a.dying ? 1.0f - a.dyingTime / DYING_DURATION : 1.0f;
         glm::mat4 model = glm::translate(glm::mat4(1), a.pos);
-        model = glm::scale(model, glm::vec3(a.radius));
+        model = glm::scale(model, glm::vec3(a.radius * scale));
         RenderColored(meshes["sphere"], model, a.color);
     }
 
     // Etapa 6: navele autonome - modelul navei (Etapa 3), rotit ca botul sa arate in directia de zbor
     // (forward = (sin yaw, 0, cos yaw) paralel cu velocity -> yaw = atan2(v.x, v.z))
+    // Etapa 9: cele lovite se micsoreaza la fel
     for (const tema2::AutoShip &s : autoShips) {
+        float scale = s.dying ? 1.0f - s.dyingTime / DYING_DURATION : 1.0f;
         float yaw = atan2f(s.velocity.x, s.velocity.z);
         glm::mat4 model = glm::translate(glm::mat4(1), s.pos);
         model = glm::rotate(model, yaw, glm::vec3(0, 1, 0));
+        model = glm::scale(model, glm::vec3(scale));
         RenderShip(model);
     }
 
+    // Etapa 9: proiectilele - sfere mici, galbene, cu culoare plina (usor de vazut)
+    for (const tema2::Projectile &p : projectiles) {
+        glm::mat4 model = glm::translate(glm::mat4(1), p.pos);
+        model = glm::scale(model, glm::vec3(PROJECTILE_RADIUS));
+        RenderColored(meshes["sphere"], model, glm::vec3(1.0f, 1.0f, 0.3f), true);
+    }
+
     // Etapa 3 + 4: nava jucatorului - intai rotatia pe OY (yaw), apoi mutarea in pozitia ei
-    glm::mat4 shipMatrix = glm::translate(glm::mat4(1), shipPos);
-    shipMatrix = glm::rotate(shipMatrix, shipYaw, glm::vec3(0, 1, 0));
-    RenderShip(shipMatrix);
+    // Etapa 9: doar daca nu a fost distrusa
+    if (shipAlive) {
+        glm::mat4 shipMatrix = glm::translate(glm::mat4(1), shipPos);
+        shipMatrix = glm::rotate(shipMatrix, shipYaw, glm::vec3(0, 1, 0));
+        RenderShip(shipMatrix);
+    }
 
     // Etapa 8: bara de durabilitate, ultima (peste scena)
     RenderHUD();
@@ -653,6 +819,11 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
         return;
     }
 
+    // Etapa 9: nava distrusa nu se mai controleaza
+    if (!shipAlive) {
+        return;
+    }
+
     // Etapa 4: controlul navei
     // Directiile navei, calculate din yaw (orizontale, perpendiculare intre ele)
     glm::vec3 up(0, 1, 0);
@@ -683,10 +854,18 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
 // Etapa 5 (+ 9): apasari de taste
 void Tema2::OnKeyPress(int key, int mods)
 {
-    // Etapa 9: GLFW_KEY_SPACE -> proiectil; GLFW_KEY_R -> restart din spectator
+    // Etapa 9: Space -> proiectil (doar cu nava in viata)
+    if (key == GLFW_KEY_SPACE && shipAlive) {
+        FireProjectile();
+    }
 
-    // Etapa 5: C comuta intre camera navei si camera libera
-    if (key == GLFW_KEY_C) {
+    // Etapa 9: R -> joc nou, doar in modul spectator
+    if (key == GLFW_KEY_R && !shipAlive) {
+        ResetGame();
+    }
+
+    // Etapa 5: C comuta intre camera navei si camera libera (in spectator ramane libera)
+    if (key == GLFW_KEY_C && shipAlive) {
         freeCamera = !freeCamera;
     }
 }
@@ -709,10 +888,13 @@ void Tema2::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)
 }
 
 
-// Etapa 9: tragere (de implementat)
+// Etapa 9: tragere cu click stanga
 void Tema2::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
 {
-    // Etapa 9: click stanga -> proiectil (enuntul mentioneaza si Space)
+    // Etapa 9: click stanga -> proiectil (doar cu nava in viata)
+    if (IS_BIT_SET(button, GLFW_MOUSE_BUTTON_LEFT) && shipAlive) {
+        FireProjectile();
+    }
 }
 
 

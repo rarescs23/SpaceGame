@@ -133,5 +133,26 @@ namespace m1
                       const glm::mat4 &projection, const glm::vec3 &color, bool emissive);
         // Etapa 8: bara de durabilitate, desenata peste scena
         void RenderHUD();
+
+        // Etapa 9: nava jucatorului exista? (false = distrusa, mod spectator)
+        bool shipAlive;
+
+        // Etapa 9: proiectile
+        std::vector<tema2::Projectile> projectiles;
+        static constexpr float PROJECTILE_SPEED = 60.0f;      // unitati / secunda
+        static constexpr float PROJECTILE_MAX_DIST = 150.0f;  // dupa atat dispare
+        static constexpr float PROJECTILE_RADIUS = 0.3f;
+        // Lanseaza un proiectil din fata navei, pe directia ei curenta
+        void FireProjectile();
+        // Misca proiectilele si trateaza primul impact / distanta maxima
+        void UpdateProjectiles(float deltaTime);
+
+        // Etapa 9: animatia de disparitie (micsorare de la 1 la 0)
+        static constexpr float DYING_DURATION = 0.5f;
+        // Avanseaza animatiile si elimina obiectele care au disparut complet
+        void UpdateDying(float deltaTime);
+
+        // Etapa 9: R in modul spectator - scena noua, nava noua intr-un loc liber, hp = 100
+        void ResetGame();
     };
 }   // namespace m1

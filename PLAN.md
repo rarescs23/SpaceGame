@@ -89,12 +89,12 @@
 - [x] Se actualizează la impact și revine la 100 la restart (revenirea la 100: în `ResetGame`, Etapa 9)
 
 ## Etapa 9 – Proiectile, distrugere, spectator (zilele 9–10)
-- [ ] Space (și click stânga, pentru siguranță) → proiectil în fața navei, **în afara** sferei ei de coliziune
-- [ ] Direcția se fixează la lansare; mișcare uniformă; dispare la primul impact sau la distanța maximă
-- [ ] Corpurile cerești absorb proiectilul
-- [ ] Asteroid sau navă lovită → `dying = true`, scalare de la 1 la 0 în 0.5 s; nu mai participă la coliziuni, nava nu mai e pilotată; apoi e eliminată complet
-- [ ] hp ≤ 0 → nava dispare, se intră în modul spectator (camera liberă first-person)
-- [ ] R în spectator → reset complet: nava nouă într-un loc liber (testat cu coliziuni), hp = 100
+- [x] Space (și click stânga, pentru siguranță) → proiectil în fața navei, **în afara** sferei ei de coliziune
+- [x] Direcția se fixează la lansare; mișcare uniformă; dispare la primul impact sau la distanța maximă
+- [x] Corpurile cerești absorb proiectilul
+- [x] Asteroid sau navă lovită → `dying = true`, scalare de la 1 la 0 în 0.5 s; nu mai participă la coliziuni, nava nu mai e pilotată; apoi e eliminată complet
+- [x] hp ≤ 0 → nava dispare, se intră în modul spectator (camera liberă first-person)
+- [x] R în spectator → reset complet: nava nouă într-un loc liber (testat cu coliziuni), hp = 100
 
 ## Etapa 10 – Cerințe avansate (≥ 75p, zilele 11–12)
 Enunțul de bază amintește doar **A2** (asteroizi cu contur neregulat) și **A4** (inerție + frânare).
