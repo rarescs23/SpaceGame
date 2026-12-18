@@ -52,17 +52,17 @@
 - [x] Alege raza sferei de coliziune a navei (să cuprindă toate piesele)
 
 ## Etapa 4 – Controlul navei (ziua 4)
-- [ ] Stare: `position`, `yaw`; `forward = (sin yaw, 0, cos yaw)` (sau după convenția ta), `right = cross(forward, OY)`
-- [ ] W/S → ±forward, Q/E → ±right, Shift/Z → ±OY global
-- [ ] Însumează direcțiile, **normalizează** vectorul, apoi `pos += dir * vMax * dt` (viteza nu depinde de direcție)
-- [ ] A/D → yaw ± `vRot * dt` în jurul OY
-- [ ] Mișcare doar cât timp tasta e ținută (fără inerție la nivelul de bază)
-- [ ] Scoate camera de debug de pe WASD (mut-o pe alte taste sau doar în spectator)
+- [x] Stare: `position`, `yaw`; `forward = (sin yaw, 0, cos yaw)` (sau după convenția ta), `right = cross(forward, OY)`
+- [x] W/S → ±forward, Q/E → ±right, Shift/Z → ±OY global
+- [x] Însumează direcțiile, **normalizează** vectorul, apoi `pos += dir * vMax * dt` (viteza nu depinde de direcție)
+- [x] A/D → yaw ± `vRot * dt` în jurul OY
+- [x] Mișcare doar cât timp tasta e ținută (fără inerție la nivelul de bază)
+- [x] Scoate camera de debug de pe WASD (mut-o pe alte taste sau doar în spectator) – camera liberă doar după tasta C
 
 ## Etapa 5 – Camera third-person (ziua 4)
-- [ ] În fiecare cadru: `camera->Set(pos - forward*d + up*h, pos + forward*k, OY)`
-- [ ] Nava rămâne vizibilă în partea de jos a ecranului și în viraje
-- [ ] Mod spectator: camera first-person liberă (deja există în Lab 5) – o activezi în Etapa 9
+- [x] În fiecare cadru: `camera->Set(pos - forward*d + up*h, pos + forward*k, OY)`
+- [x] Nava rămâne vizibilă în partea de jos a ecranului și în viraje
+- [x] Mod spectator: camera first-person liberă (deja există în Lab 5) – gata (tasta C, `freeCamera`); se activează automat la distrugere în Etapa 9
 
 ## Etapa 6 – Asteroizi și nave autonome (ziua 5)
 - [ ] ≥ 10 asteroizi: poziție + vector V aleatorii, dimensiuni și culori diferite (același mesh e ok)

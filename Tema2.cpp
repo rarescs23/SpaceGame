@@ -66,6 +66,10 @@ void Tema2::Init()
     }
 
     InitSolarSystem();
+
+    shipPos = glm::vec3(0, 0, 90);
+    shipYaw = 0;
+    freeCamera = false;
 }
 
 
@@ -184,6 +188,23 @@ void Tema2::RenderShip(const glm::mat4 &shipMatrix)
 }
 
 
+glm::vec3 Tema2::ShipForward() const
+{
+    return glm::vec3(sinf(shipYaw), 0, cosf(shipYaw));
+}
+
+
+void Tema2::UpdateFollowCamera()
+{
+    glm::vec3 up(0, 1, 0);
+    glm::vec3 forward = ShipForward();
+
+    glm::vec3 cameraPos = shipPos - forward * CAMERA_BACK + up * CAMERA_UP;
+    glm::vec3 target = shipPos + forward * CAMERA_AHEAD;
+    camera->Set(cameraPos, target, up);
+}
+
+
 void Tema2::FrameStart()
 {
     glClearColor(0.01f, 0.01f, 0.04f, 1);
@@ -197,6 +218,11 @@ void Tema2::FrameStart()
 
 void Tema2::Update(float deltaTimeSeconds)
 {
+    // Etapa 5: camera se muta dupa nava inainte sa desenam ceva in cadrul asta
+    if (!freeCamera) {
+        UpdateFollowCamera();
+    }
+
     // Etapa 2: miscarea si desenarea sistemului solar
     for (tema2::CelestialBody &b : bodies) {
         b.angle += b.orbitSpeed * deltaTimeSeconds;
@@ -211,7 +237,11 @@ void Tema2::Update(float deltaTimeSeconds)
     }
 
     // Etapa 3: nava, temporar fixa, in afara orbitelor (cea mai departata ajunge la ~80)
-    RenderShip(glm::translate(glm::mat4(1), glm::vec3(0, 0, 90)));
+
+    // Etapa 4: matricea navei = intai rotatia pe OY (yaw), apoi mutarea in pozitia ei
+    glm::mat4 shipMatrix = glm::translate(glm::mat4(1), shipPos);
+    shipMatrix = glm::rotate(shipMatrix, shipYaw, glm::vec3(0, 1, 0));
+    RenderShip(shipMatrix);
 }
 
 
@@ -244,23 +274,55 @@ void Tema2::RenderColored(Mesh *mesh, const glm::mat4 &modelMatrix,
 
 void Tema2::OnInputUpdate(float deltaTime, int mods)
 {
-    // Deocamdata: camera libera de debug (RMB + WASD/QE), ca in Lab 5.
-    // Etapa 4: aici vine controlul navei (W/S, Q/E, Shift/Z, A/D) normalizat + dependent de dt.
-    if (window->MouseHold(GLFW_MOUSE_BUTTON_RIGHT)) {
-        float speed = 20.0f * deltaTime;
-        if (window->KeyHold(GLFW_KEY_W)) camera->TranslateForward(speed);
-        if (window->KeyHold(GLFW_KEY_S)) camera->TranslateForward(-speed);
-        if (window->KeyHold(GLFW_KEY_A)) camera->TranslateRight(-speed);
-        if (window->KeyHold(GLFW_KEY_D)) camera->TranslateRight(speed);
-        if (window->KeyHold(GLFW_KEY_Q)) camera->TranslateUpward(-speed);
-        if (window->KeyHold(GLFW_KEY_E)) camera->TranslateUpward(speed);
+    // Camera libera (C): click dreapta tinut + WASD/QE, ca in Lab 5; nava sta pe loc
+    if (freeCamera) {
+        if (window->MouseHold(GLFW_MOUSE_BUTTON_RIGHT)) {
+            float speed = 20.0f * deltaTime;
+            if (window->KeyHold(GLFW_KEY_W)) camera->TranslateForward(speed);
+            if (window->KeyHold(GLFW_KEY_S)) camera->TranslateForward(-speed);
+            if (window->KeyHold(GLFW_KEY_A)) camera->TranslateRight(-speed);
+            if (window->KeyHold(GLFW_KEY_D)) camera->TranslateRight(speed);
+            if (window->KeyHold(GLFW_KEY_Q)) camera->TranslateUpward(-speed);
+            if (window->KeyHold(GLFW_KEY_E)) camera->TranslateUpward(speed);
+        }
+        return;
     }
+
+    // Etapa 4: controlul navei
+    // Directiile navei, calculate din yaw (orizontale, perpendiculare intre ele)
+    glm::vec3 up(0, 1, 0);
+    glm::vec3 forward = ShipForward();
+    glm::vec3 right = glm::normalize(glm::cross(forward, up));
+
+    // Adunam directiile tastelor apasate
+    glm::vec3 direction(0, 0, 0);
+    if (window->KeyHold(GLFW_KEY_W))          direction += forward;
+    if (window->KeyHold(GLFW_KEY_S))          direction -= forward;
+    if (window->KeyHold(GLFW_KEY_E))          direction += right;
+    if (window->KeyHold(GLFW_KEY_Q))          direction -= right;
+    if (window->KeyHold(GLFW_KEY_LEFT_SHIFT)) direction += up;
+    if (window->KeyHold(GLFW_KEY_Z))          direction -= up;
+
+    // Normalizam: aceeasi viteza si pe diagonala (W + E sau W + Shift)
+    if (glm::length(direction) > 0) {
+        direction = glm::normalize(direction);
+        shipPos += direction * SHIP_SPEED * deltaTime;
+    }
+
+    // Rotatie pe OY (yaw): A spre stanga, D spre dreapta, dependenta de dt
+    if (window->KeyHold(GLFW_KEY_A)) shipYaw += SHIP_ROT_SPEED * deltaTime;
+    if (window->KeyHold(GLFW_KEY_D)) shipYaw -= SHIP_ROT_SPEED * deltaTime;
 }
 
 
 void Tema2::OnKeyPress(int key, int mods)
 {
     // Etapa 7: GLFW_KEY_SPACE -> proiectil; Etapa 9: GLFW_KEY_R -> restart din spectator
+
+    // C: comuta intre camera navei si camera libera
+    if (key == GLFW_KEY_C) {
+        freeCamera = !freeCamera;
+    }
 }
 
 
@@ -271,7 +333,7 @@ void Tema2::OnKeyRelease(int key, int mods)
 
 void Tema2::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)
 {
-    if (window->MouseHold(GLFW_MOUSE_BUTTON_RIGHT)) {
+    if (freeCamera && window->MouseHold(GLFW_MOUSE_BUTTON_RIGHT)) {
         float sensitivity = 0.002f;
         camera->RotateFirstPerson_OX(-sensitivity * deltaY);
         camera->RotateFirstPerson_OY(-sensitivity * deltaX);

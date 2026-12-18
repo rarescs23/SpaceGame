@@ -51,5 +51,24 @@ namespace m1
         // Raza sferei de coliziune a navei: cel mai departat punct e varful aripii,
         // la (2.0, 0, -0.2) -> distanta ~2.01 fata de centru
         static constexpr float SHIP_RADIUS = 2.1f;
+
+        // Etapa 4: starea navei jucatorului
+        glm::vec3 shipPos;      // pozitia centrului navei in lume
+        float shipYaw;          // unghiul de rotatie pe OY (0 = botul spre +z)
+
+        static constexpr float SHIP_SPEED = 20.0f;  // unitati / secunda
+        static constexpr float SHIP_ROT_SPEED = 2.0f;  // radiani / secunda (~115 grade/s)
+
+        // Directia in care priveste nava (din yaw): botul e pe +z la yaw = 0
+        glm::vec3 ShipForward() const;
+
+        // Etapa 5: camera third-person (in spatele si deasupra navei)
+        void UpdateFollowCamera();
+        static constexpr float CAMERA_BACK = 10.0f;    // cat de in spate sta camera
+        static constexpr float CAMERA_UP = 4.0f;       // cat de sus sta camera
+        static constexpr float CAMERA_AHEAD = 6.0f;    // cat de in fata navei priveste
+
+        // true = camera libera de debug (C comuta); false = camera urmareste nava
+        bool freeCamera;
     };
 }   // namespace m1
