@@ -60,8 +60,16 @@ namespace m1
         glm::vec3 shipPos;      // pozitia centrului navei in lume
         float shipYaw;          // unghiul de rotatie pe OY (0 = botul spre +z)
 
-        static constexpr float SHIP_SPEED = 20.0f;  // unitati / secunda
+        static constexpr float SHIP_SPEED = 20.0f;  // unitati / secunda (A4: viteza maxima)
         static constexpr float SHIP_ROT_SPEED = 2.0f;  // radiani / secunda (~115 grade/s)
+
+        // A4: inertie - viteza navei se pastreaza intre cadre
+        glm::vec3 shipVelocity;                         // unitati / secunda
+        static constexpr float SHIP_THRUST = 25.0f;     // acceleratia propulsoarelor (unitati / s^2)
+        static constexpr float SHIP_BRAKE = 30.0f;      // cat scade modulul vitezei pe secunda la frana
+        static constexpr float SHIP_RESTITUTION = 0.5f; // A4: cat din viteza pe normala se pastreaza la impact
+        // A4: la contactul navei cu un obstacol, viteza spre obstacol e reflectata (nava ricoseaza)
+        void BounceShip(const glm::vec3 &normal);
 
         // Etapa 4: directia in care priveste nava (din yaw): botul e pe +z la yaw = 0
         glm::vec3 ShipForward() const;

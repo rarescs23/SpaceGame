@@ -77,6 +77,7 @@ void Tema2::Init()
     // Etapa 4: starea navei jucatorului
     shipPos = glm::vec3(0, 0, 90);
     shipYaw = 0;
+    shipVelocity = glm::vec3(0);   // A4: nava porneste nemiscata
 
     // Etapa 5: pornim cu camera care urmareste nava
     freeCamera = false;
@@ -423,6 +424,7 @@ void Tema2::HandleCollisions()
             glm::vec3 bodyPos = WorldPos(i);
             if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, bodyPos, bodies[i].radius)) {
                 RegisterHit(i, i == 0 ? DAMAGE_SUN : DAMAGE_BODY);
+                BounceShip(ContactNormal(shipPos, bodyPos));          // A4: ricoseu
                 PushOut(shipPos, SHIP_RADIUS, bodyPos, bodies[i].radius);
             }
         }
@@ -437,6 +439,7 @@ void Tema2::HandleCollisions()
                 if (glm::dot(a.velocity, n) < 0) {
                     a.velocity = glm::reflect(a.velocity, n);
                 }
+                BounceShip(-n);                                       // A4: ricoseu (normala spre nava)
                 PushApart(shipPos, SHIP_RADIUS, a.pos, a.radius);
             }
         }
@@ -447,6 +450,7 @@ void Tema2::HandleCollisions()
             if (s.dying) continue;
             if (SpheresTouch(shipPos, SHIP_RADIUS + CONTACT_MARGIN, s.pos, SHIP_RADIUS)) {
                 RegisterHit(s.id, DAMAGE_SHIP);
+                BounceShip(ContactNormal(shipPos, s.pos));            // A4: ricoseu
                 PushOut(shipPos, SHIP_RADIUS, s.pos, SHIP_RADIUS);
             }
         }
@@ -504,6 +508,17 @@ void Tema2::HandleCollisions()
 
     // Etapa 8: contactele de acum devin "cadrul anterior" pentru cadrul urmator
     touchingPrev = touchingNow;
+}
+
+
+// A4: ricoseul navei jucatorului la impact (altfel, cu inertie, ar apasa la nesfarsit in obstacol)
+// V <- V - (1 + e)(V . n) n, doar daca nava se apropie de obstacol (V . n < 0)
+void Tema2::BounceShip(const glm::vec3 &normal)
+{
+    float approach = glm::dot(shipVelocity, normal);
+    if (approach < 0) {
+        shipVelocity -= (1.0f + SHIP_RESTITUTION) * approach * normal;
+    }
 }
 
 
@@ -603,6 +618,7 @@ void Tema2::ResetGame()
     // Nava noua intr-un loc liber, cu botul spre Soare
     shipPos = RandomFreePosition(SHIP_RADIUS);
     shipYaw = atan2f(-shipPos.x, -shipPos.z);
+    shipVelocity = glm::vec3(0);   // A4: nava noua porneste nemiscata
 
     // Dupa nava, ca asteroizii si navele autonome sa nu apara peste ea
     InitAsteroids();
@@ -634,7 +650,7 @@ void Tema2::FrameStart()
 // Etapa 0: actualizarea cadrului (fiecare bloc are etapa lui)
 void Tema2::Update(float deltaTimeSeconds)
 {
-    // ---------- 1. Miscarea (nava jucatorului s-a miscat deja in OnInputUpdate) ----------
+    // ---------- 1. Miscarea (viteza navei a fost schimbata de taste in OnInputUpdate) ----------
 
     // Etapa 2: unghiurile de pe orbita si rotatia proprie
     for (tema2::CelestialBody &b : bodies) {
@@ -656,6 +672,11 @@ void Tema2::Update(float deltaTimeSeconds)
         if (s.dying) continue;
         s.pos += s.velocity * deltaTimeSeconds;
         BounceInsideMap(s.pos, s.velocity, SHIP_RADIUS);
+    }
+
+    // A4: nava jucatorului aluneca cu viteza curenta (P <- P + V * dt), si fara taste apasate
+    if (shipAlive) {
+        shipPos += shipVelocity * deltaTimeSeconds;
     }
 
     // ---------- 2. Etapa 7: coliziunile (dupa ce s-a miscat tot, inainte de desen) ----------
@@ -802,7 +823,7 @@ void Tema2::RenderHUD()
 }
 
 
-// Etapa 4 + 5: input continuu (nava / camera libera)
+// Etapa 4 + 5 + A4: input continuu (propulsoare si frana / camera libera)
 void Tema2::OnInputUpdate(float deltaTime, int mods)
 {
     // Etapa 5: camera libera (C) - click dreapta tinut + WASD/QE, ca in Lab 5; nava sta pe loc
@@ -824,7 +845,7 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
         return;
     }
 
-    // Etapa 4: controlul navei
+    // Etapa 4 + A4: controlul navei (cu inertie)
     // Directiile navei, calculate din yaw (orizontale, perpendiculare intre ele)
     glm::vec3 up(0, 1, 0);
     glm::vec3 forward = ShipForward();
@@ -839,11 +860,32 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
     if (window->KeyHold(GLFW_KEY_LEFT_SHIFT)) direction += up;
     if (window->KeyHold(GLFW_KEY_Z))          direction -= up;
 
-    // Normalizam: aceeasi viteza si pe diagonala (W + E sau W + Shift)
-    if (glm::length(direction) > 0) {
+    // A4: comenzile (t_f, t_r, t_u) activeaza propulsoarele -> acceleratie, nu deplasare directa.
+    // Vectorul comenzilor se normalizeaza daca are lungimea > 1 (ex. W + E), ca acceleratia
+    // sa fie aceeasi in orice directie: a = T * (t_f * forward + t_r * right + t_u * up)
+    if (glm::length(direction) > 1.0f) {
         direction = glm::normalize(direction);
-        shipPos += direction * SHIP_SPEED * deltaTime;
     }
+    glm::vec3 acceleration = direction * SHIP_THRUST;
+    shipVelocity += acceleration * deltaTime;           // V <- V + a * dt
+
+    // A4: viteza are o limita maxima (aceeasi in orice directie)
+    if (glm::length(shipVelocity) > SHIP_SPEED) {
+        shipVelocity = glm::normalize(shipVelocity) * SHIP_SPEED;
+    }
+
+    // A4: frana (Space tinut) - in sens opus vitezei, indiferent de orientarea navei.
+    // Modulul vitezei scade cu cel mult BRAKE * dt si se opreste la 0 (fara inversare).
+    if (window->KeyHold(GLFW_KEY_SPACE)) {
+        float speed = glm::length(shipVelocity);
+        if (speed > 0) {
+            float newSpeed = std::max(0.0f, speed - SHIP_BRAKE * deltaTime);
+            shipVelocity = shipVelocity / speed * newSpeed;   // aceeasi directie, modul mai mic
+        }
+    }
+
+    // Pozitia (P <- P + V * dt) se actualizeaza in Update, ca nava sa alunece si cand
+    // tastele sunt eliberate sau camera e libera (C)
 
     // Etapa 4: rotatie pe OY (yaw) - A spre stanga, D spre dreapta, dependenta de dt
     if (window->KeyHold(GLFW_KEY_A)) shipYaw += SHIP_ROT_SPEED * deltaTime;
@@ -854,10 +896,8 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
 // Etapa 5 (+ 9): apasari de taste
 void Tema2::OnKeyPress(int key, int mods)
 {
-    // Etapa 9: Space -> proiectil (doar cu nava in viata)
-    if (key == GLFW_KEY_SPACE && shipAlive) {
-        FireProjectile();
-    }
+    // Etapa 9: proiectilul se lanseaza cu click stanga (OnMouseBtnPress).
+    // A4: Space a devenit frana (tinuta apasata, in OnInputUpdate).
 
     // Etapa 9: R -> joc nou, doar in modul spectator
     if (key == GLFW_KEY_R && !shipAlive) {

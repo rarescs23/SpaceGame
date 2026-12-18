@@ -103,10 +103,12 @@ De preferat cele care extind direct codul existent (A4 modifică doar Etapa 4, A
 
 | Cerință | Punctaj | Ales? |
 |---|---|---|
-| A1 … | | |
-| A2 – asteroizi neregulați | | |
-| A4 – inerție + frânare | | |
-| … | | |
+| A4 – inerție + frânare | 15 | [x] gata (Space = frână, tragerea doar cu click stânga) |
+| A8 – inel planetar | 10 | [ ] |
+| A6 – particule la distrugerea asteroizilor | 15 | [ ] |
+| A7 – fundal sferic cu gradient | 15 | [ ] |
+| A1 – planete colorate cu noise | 20 | [ ] |
+| A2 – asteroizi deformați (rezervă / bonus) | 20 | [ ] |
 
 ## Etapa 11 – Finisare și predare (zilele 13–14)
 - [ ] Trece prin checklist-ul de mai jos
