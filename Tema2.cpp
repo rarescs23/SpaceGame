@@ -5,6 +5,8 @@
 #include <string>
 #include <iostream>
 #include <cmath>
+#include <cstdlib>
+#include <ctime>
 
 using namespace std;
 using namespace m1;
@@ -70,6 +72,10 @@ void Tema2::Init()
     shipPos = glm::vec3(0, 0, 90);
     shipYaw = 0;
     freeCamera = false;
+    
+    srand((unsigned int)time(NULL));
+    InitAsteroids();
+    InitAutoShips();
 }
 
 
@@ -205,6 +211,107 @@ void Tema2::UpdateFollowCamera()
 }
 
 
+
+float Tema2::RandomFloat(float min, float max)
+{
+    // rand() da un intreg in [0, RAND_MAX]; impartit la RAND_MAX devine un numar in [0, 1]
+    float t = rand() / (float)RAND_MAX;
+    return min + (max - min) * t;
+}
+
+
+glm::vec3 Tema2::RandomFreePosition(float radius)
+{
+    // Lasam o margine fata de limita hartii, ca obiectul sa nu apara chiar pe ea
+    float limit = MAP_LIMIT - 10.0f;
+
+    glm::vec3 pos(0, 0, 0);
+    for (int attempt = 0; attempt < 100; attempt++) {
+        pos = glm::vec3(RandomFloat(-limit, limit), RandomFloat(-limit, limit), RandomFloat(-limit, limit));
+
+        bool free = true;
+
+        // Nu peste Soare, planete sau sateliti (cu o marja de 3 unitati)
+        for (int i = 0; i < (int)bodies.size(); i++) {
+            if (glm::distance(pos, WorldPos(i)) < bodies[i].radius + radius + 3.0f) {
+                free = false;
+            }
+        }
+
+        // Nu chiar langa nava jucatorului (marja mai mare, sa nu fie lovita la start)
+        if (glm::distance(pos, shipPos) < SHIP_RADIUS + radius + 10.0f) {
+            free = false;
+        }
+
+        if (free) {
+            return pos;
+        }
+    }
+    return pos;   // dupa 100 de incercari ramanem cu ultima pozitie (practic nu se intampla)
+}
+
+
+void Tema2::InitAsteroids()
+{
+    asteroids.clear();
+
+    for (int i = 0; i < ASTEROID_COUNT; i++) {
+        tema2::Asteroid a;
+        a.radius = RandomFloat(0.8f, 2.5f);
+        a.pos = RandomFreePosition(a.radius);
+
+        // Directie aleatoare: un vector cu componente in [-1, 1], normalizat (lungime 1)
+        glm::vec3 direction(0, 0, 0);
+        while (glm::length(direction) < 0.1f) {
+            direction = glm::vec3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+        }
+        direction = glm::normalize(direction);
+        a.velocity = direction * RandomFloat(3.0f, 8.0f);
+
+        // Nuante de maro / gri, diferite pentru fiecare asteroid
+        a.color = glm::vec3(RandomFloat(0.4f, 0.7f), RandomFloat(0.3f, 0.55f), RandomFloat(0.2f, 0.45f));
+
+        asteroids.push_back(a);
+    }
+}
+
+
+void Tema2::InitAutoShips()
+{
+    autoShips.clear();
+
+    for (int i = 0; i < AUTO_SHIP_COUNT; i++) {
+        tema2::AutoShip ship;
+        ship.pos = RandomFreePosition(SHIP_RADIUS);
+
+        // Directie aleatoare doar in planul XOZ (y = 0), ca inaltimea sa ramana constanta.
+        // Un unghi aleator pe cerc -> (sin, 0, cos), aceeasi conventie ca la nava jucatorului.
+        float angle = RandomFloat(0.0f, 2.0f * glm::pi<float>());
+        glm::vec3 direction(sinf(angle), 0, cosf(angle));
+        ship.velocity = direction * RandomFloat(8.0f, 12.0f);
+
+        autoShips.push_back(ship);
+    }
+}
+
+
+void Tema2::BounceInsideMap(glm::vec3 &pos, glm::vec3 &velocity, float radius)
+{
+    // Pe fiecare axa (0 = x, 1 = y, 2 = z): daca sfera a iesit din harta si inca se
+    // indeparteaza, inversam componenta vitezei pe axa aceea -> se intoarce spre interior.
+    // Verificarea sensului vitezei evita "tremuratul": daca obiectul e deja intors,
+    // nu il mai inversam inca o data in cadrul urmator.
+    for (int axis = 0; axis < 3; axis++) {
+        if (pos[axis] + radius > MAP_LIMIT && velocity[axis] > 0) {
+            velocity[axis] = -velocity[axis];
+        }
+        if (pos[axis] - radius < -MAP_LIMIT && velocity[axis] < 0) {
+            velocity[axis] = -velocity[axis];
+        }
+    }
+}
+
+
 void Tema2::FrameStart()
 {
     glClearColor(0.01f, 0.01f, 0.04f, 1);
@@ -239,6 +346,30 @@ void Tema2::Update(float deltaTimeSeconds)
     // Etapa 3: nava, temporar fixa, in afara orbitelor (cea mai departata ajunge la ~80)
 
     // Etapa 4: matricea navei = intai rotatia pe OY (yaw), apoi mutarea in pozitia ei
+    // Etapa 6: asteroizii - deplasare in linie dreapta, intoarcere la margini, desenare
+    for (tema2::Asteroid &a : asteroids) {
+        a.pos += a.velocity * deltaTimeSeconds;
+        BounceInsideMap(a.pos, a.velocity, a.radius);
+
+        // Aceeasi sfera unitate, scalata la raza fiecarui asteroid
+        glm::mat4 model = glm::translate(glm::mat4(1), a.pos);
+        model = glm::scale(model, glm::vec3(a.radius));
+        RenderColored(meshes["sphere"], model, a.color);
+    }
+
+    // Etapa 6: navele autonome - la fel ca asteroizii, dar desenate cu modelul navei,
+    // rotite pe OY ca botul (+z in model) sa arate in directia de zbor
+    for (tema2::AutoShip &ship : autoShips) {
+        ship.pos += ship.velocity * deltaTimeSeconds;
+        BounceInsideMap(ship.pos, ship.velocity, SHIP_RADIUS);
+
+        // forward = (sin yaw, 0, cos yaw) trebuie sa fie paralel cu velocity -> yaw = atan2(v.x, v.z)
+        float yaw = atan2f(ship.velocity.x, ship.velocity.z);
+        glm::mat4 model = glm::translate(glm::mat4(1), ship.pos);
+        model = glm::rotate(model, yaw, glm::vec3(0, 1, 0));
+        RenderShip(model);
+    }
+
     glm::mat4 shipMatrix = glm::translate(glm::mat4(1), shipPos);
     shipMatrix = glm::rotate(shipMatrix, shipYaw, glm::vec3(0, 1, 0));
     RenderShip(shipMatrix);

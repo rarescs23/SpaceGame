@@ -65,10 +65,10 @@
 - [x] Mod spectator: camera first-person liberă (deja există în Lab 5) – gata (tasta C, `freeCamera`); se activează automat la distrugere în Etapa 9
 
 ## Etapa 6 – Asteroizi și nave autonome (ziua 5)
-- [ ] ≥ 10 asteroizi: poziție + vector V aleatorii, dimensiuni și culori diferite (același mesh e ok)
-- [ ] Mișcare `pos += V * dt`; la limitele ±100 inversezi componenta care a ieșit (spre interior)
-- [ ] ≥ 3 nave autonome: zbor în linie dreaptă la y constant, ricoșeu la margini
-- [ ] Orientare: `yaw = atan2(V.x, V.z)` și rotație pe OY ca să privească în direcția de zbor
+- [x] ≥ 10 asteroizi: poziție + vector V aleatorii, dimensiuni și culori diferite (același mesh e ok)
+- [x] Mișcare `pos += V * dt`; la limitele ±100 inversezi componenta care a ieșit (spre interior)
+- [x] ≥ 3 nave autonome: zbor în linie dreaptă la y constant, ricoșeu la margini
+- [x] Orientare: `yaw = atan2(V.x, V.z)` și rotație pe OY ca să privească în direcția de zbor
 - [ ] (Opțional) o navă care patrulează circular în jurul unei planete
 
 ## Etapa 7 – Coliziuni (zilele 6–7)

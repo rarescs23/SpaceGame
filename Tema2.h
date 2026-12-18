@@ -3,6 +3,8 @@
 #include "components/simple_scene.h"
 #include "lab_m1/Tema2/camera_tema2.h"
 #include "lab_m1/Tema2/CelestialBody.h"
+#include "lab_m1/Tema2/MovingObjects.h"
+
 
 #include <vector>
 
@@ -70,5 +72,25 @@ namespace m1
 
         // true = camera libera de debug (C comuta); false = camera urmareste nava
         bool freeCamera;
+        // Etapa 6: limitele hartii (de la -MAP_LIMIT la +MAP_LIMIT pe fiecare axa)
+        static constexpr float MAP_LIMIT = 100.0f;
+
+        // Numar aleator in [min, max]
+        float RandomFloat(float min, float max);
+        // Pozitie aleatoare in harta care nu atinge Soarele, planetele, satelitii sau nava
+        glm::vec3 RandomFreePosition(float radius);
+
+        // Etapa 6: asteroizi
+        void InitAsteroids();
+        std::vector<tema2::Asteroid> asteroids;
+        static constexpr int ASTEROID_COUNT = 12;
+
+        // Intoarce obiectul spre interior cand sfera lui iese din harta pe o axa
+        void BounceInsideMap(glm::vec3 &pos, glm::vec3 &velocity, float radius);
+
+        // Etapa 6: nave autonome (zboara la inaltime constanta, orientate pe directia de zbor)
+        void InitAutoShips();
+        std::vector<tema2::AutoShip> autoShips;
+        static constexpr int AUTO_SHIP_COUNT = 3;
     };
 }   // namespace m1
