@@ -10,7 +10,7 @@
 // Indicele unui varf = vertices.size() chiar inainte sa il adaugam.
 
 
-// Etapa 1: primitive generate in cod
+// Primitive generate in cod
 Mesh* meshes_tema2::CreateSphere(const std::string &name, float radius, int stacks, int slices,
                                  glm::vec3 color, bool hemisphere)
 {
@@ -75,7 +75,7 @@ Mesh* meshes_tema2::CreateSphere(const std::string &name, float radius, int stac
 }
 
 
-// Etapa 1: primitive generate in cod
+// Primitive generate in cod
 // Adauga un patrulater a-b-c-d (in ordine trigonometrica privit din exterior),
 // cu aceeasi normala n in toate cele 4 colturi, ca 2 triunghiuri: a-b-c si a-c-d.
 static void AddQuad(std::vector<VertexFormat> &vertices, std::vector<unsigned int> &indices,
@@ -106,7 +106,7 @@ static void AddQuad(std::vector<VertexFormat> &vertices, std::vector<unsigned in
 }
 
 
-// Etapa 1: primitive generate in cod
+// Primitive generate in cod
 Mesh* meshes_tema2::CreateBox(const std::string &name, glm::vec3 color)
 {
     std::vector<VertexFormat> vertices;
@@ -152,7 +152,7 @@ Mesh* meshes_tema2::CreateBox(const std::string &name, glm::vec3 color)
 }
 
 
-// Etapa 1: primitive generate in cod
+// Primitive generate in cod
 Mesh* meshes_tema2::CreateCone(const std::string &name, int slices, glm::vec3 color)
 {
     const float PI = 3.14159265358979f;
@@ -221,7 +221,7 @@ Mesh* meshes_tema2::CreateCone(const std::string &name, int slices, glm::vec3 co
 }
 
 
-// Etapa 1: primitive generate in cod
+// Primitive generate in cod
 Mesh* meshes_tema2::CreateTriangularPrism(const std::string &name, glm::vec3 color)
 {
     std::vector<VertexFormat> vertices;
@@ -291,7 +291,7 @@ Mesh* meshes_tema2::CreateTriangularPrism(const std::string &name, glm::vec3 col
 }
 
 
-// Etapa 1: primitive generate in cod (folosit la bara de durabilitate, Etapa 8)
+// Primitive generate in cod (folosit la bara de durabilitate)
 Mesh* meshes_tema2::CreateRect(const std::string &name, glm::vec3 color)
 {
     std::vector<VertexFormat> vertices;
@@ -308,7 +308,7 @@ Mesh* meshes_tema2::CreateRect(const std::string &name, glm::vec3 color)
 }
 
 
-// A8: inel planetar generat procedural (banda intre doua cercuri concentrice)
+// Inel planetar generat procedural (banda intre doua cercuri concentrice)
 Mesh* meshes_tema2::CreateRing(const std::string &name, float innerRadius, float outerRadius,
                                int slices, glm::vec3 color)
 {

@@ -6,7 +6,7 @@
 #include "utils/glm_utils.h"
 
 
-// Etapa 1: primitive generate in cod (sfera, semisfera, cub, con, prisma, dreptunghi)
+// Primitive generate in cod (sfera, semisfera, cub, con, prisma, dreptunghi)
 namespace meshes_tema2
 {
     // Sfera "glob": paralele x meridiane, coordonate sferice
@@ -31,7 +31,7 @@ namespace meshes_tema2
     // scalat pe X se scurteaza din dreapta (bara de durabilitate).
     Mesh* CreateRect(const std::string &name, glm::vec3 color);
 
-    // A8: inel plat in planul XZ (y = 0), intre raza interioara si cea exterioara.
+    // Inel plat in planul XZ (y = 0), intre raza interioara si cea exterioara.
     // Pentru fiecare unghi: un varf exterior + unul interior; prima pereche se repeta
     // la final; desenat cu GL_TRIANGLE_STRIP.
     Mesh* CreateRing(const std::string &name, float innerRadius, float outerRadius,

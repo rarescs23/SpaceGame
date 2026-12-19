@@ -1,6 +1,6 @@
 #version 330
 
-// A7: cerul - o sfera mare centrata in camera
+// Cerul - o sfera mare centrata in camera
 
 layout(location = 0) in vec3 v_position;
 

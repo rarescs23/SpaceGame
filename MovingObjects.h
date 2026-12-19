@@ -5,7 +5,7 @@
 
 namespace tema2
 {
-    // Etapa 6: asteroid - zboara in linie dreapta cu viteza constanta, se intoarce la marginile hartii
+    // Asteroid - zboara in linie dreapta cu viteza constanta, se intoarce la marginile hartii
     struct Asteroid
     {
         glm::vec3 pos;          // centrul (si centrul sferei de coliziune)
@@ -13,27 +13,27 @@ namespace tema2
         float radius;           // raza sferei (si raza de coliziune)
         glm::vec3 color;
 
-        // Etapa 9: ID fix (nu se schimba cand alti asteroizi sunt eliminati din vector)
+        // ID fix (nu se schimba cand alti asteroizi sunt eliminati din vector)
         int id;
-        // Etapa 9: lovit de proiectil -> animatia de disparitie (nu mai participa la coliziuni)
+        // Lovit de proiectil -> animatia de disparitie (nu mai participa la coliziuni)
         bool dying;
         float dyingTime;        // secunde de la lovitura
     };
 
-    // Etapa 6: nava autonoma - ca asteroidul, dar zboara la inaltime constanta (velocity.y = 0)
+    // Nava autonoma - ca asteroidul, dar zboara la inaltime constanta (velocity.y = 0)
     // si e desenata cu modelul navei, rotita in directia de zbor
     struct AutoShip
     {
         glm::vec3 pos;
         glm::vec3 velocity;
 
-        // Etapa 9: la fel ca la asteroid
+        // La fel ca la asteroid
         int id;
         bool dying;
         float dyingTime;
     };
 
-    // Etapa 9: proiectil - zboara rectiliniu pe directia navei de la lansare
+    // Proiectil - zboara rectiliniu pe directia navei de la lansare
     struct Projectile
     {
         glm::vec3 pos;
@@ -41,7 +41,7 @@ namespace tema2
         float traveled;         // distanta parcursa (dispare la distanta maxima)
     };
 
-    // A6: fragment desprins dintr-un asteroid distrus (doar vizual, fara coliziuni)
+    // Fragment desprins dintr-un asteroid distrus (doar vizual, fara coliziuni)
     struct Particle
     {
         glm::vec3 pos;

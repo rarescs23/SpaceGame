@@ -1,6 +1,6 @@
 #version 330
 
-// A7: gradient vertical, dupa cat de "sus" sau "jos" priveste camera
+// Gradient vertical, dupa cat de "sus" sau "jos" priveste camera
 
 in vec3 sky_direction;
 
