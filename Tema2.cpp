@@ -697,7 +697,7 @@ void Tema2::FrameStart()
     glClearColor(0.01f, 0.01f, 0.04f, 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // Pe Retina (macOS) rezolutia e deja in pixeli de framebuffer
+    // (macOS) rezolutia e deja in pixeli de framebuffer
     glm::ivec2 resolution = window->GetResolution(true);
     glViewport(0, 0, resolution.x, resolution.y);
 }
@@ -806,7 +806,7 @@ void Tema2::Update(float deltaTimeSeconds)
         RenderColored(meshes["box"], model, pt.color);
     }
 
-    // Proiectilele - sfere mici, galbene, cu culoare plina (usor de vazut)
+    // Proiectilele - sfere mici, galbene
     for (const tema2::Projectile &p : projectiles) {
         glm::mat4 model = glm::translate(glm::mat4(1), p.pos);
         model = glm::scale(model, glm::vec3(PROJECTILE_RADIUS));
@@ -855,7 +855,7 @@ void Tema2::DrawMesh(Mesh *mesh, const glm::mat4 &modelMatrix, const glm::mat4 &
 }
 
 
-// Sfera cerului - urmeaza camera, deci pare la infinit oriunde ai zbura
+// Sfera cerului - urmareste camera ( spatiu infinit )
 void Tema2::RenderSky()
 {
     Shader *shader = shaders["SkyShader"];
@@ -997,11 +997,8 @@ void Tema2::OnInputUpdate(float deltaTime, int mods)
 }
 
 
-// Apasari de taste
 void Tema2::OnKeyPress(int key, int mods)
 {
-    // Proiectilul se lanseaza cu click stanga (OnMouseBtnPress).
-    // Space a devenit frana (tinuta apasata, in OnInputUpdate).
 
     // R -> joc nou, doar in modul spectator
     if (key == GLFW_KEY_R && !shipAlive) {
@@ -1015,13 +1012,13 @@ void Tema2::OnKeyPress(int key, int mods)
 }
 
 
-// Neutilizat
+
 void Tema2::OnKeyRelease(int key, int mods)
 {
 }
 
 
-// Rotirea camerei libere cu mouse-ul
+
 void Tema2::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)
 {
     if (freeCamera && window->MouseHold(GLFW_MOUSE_BUTTON_RIGHT)) {
@@ -1032,7 +1029,6 @@ void Tema2::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY)
 }
 
 
-// Tragere cu click stanga
 void Tema2::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
 {
     // Click stanga -> proiectil (doar cu nava in viata)
@@ -1042,19 +1038,18 @@ void Tema2::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods)
 }
 
 
-// Neutilizat
+
 void Tema2::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods)
 {
 }
 
 
-// Neutilizat
+
 void Tema2::OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY)
 {
 }
 
 
-// Proiectia la redimensionarea ferestrei
 void Tema2::OnWindowResize(int width, int height)
 {
     projectionMatrix = glm::perspective(RADIANS(60), window->props.aspectRatio, 0.1f, 500.0f);

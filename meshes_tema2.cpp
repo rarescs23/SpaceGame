@@ -10,7 +10,6 @@
 // Indicele unui varf = vertices.size() chiar inainte sa il adaugam.
 
 
-// Primitive generate in cod
 Mesh* meshes_tema2::CreateSphere(const std::string &name, float radius, int stacks, int slices,
                                  glm::vec3 color, bool hemisphere)
 {
@@ -75,7 +74,6 @@ Mesh* meshes_tema2::CreateSphere(const std::string &name, float radius, int stac
 }
 
 
-// Primitive generate in cod
 // Adauga un patrulater a-b-c-d (in ordine trigonometrica privit din exterior),
 // cu aceeasi normala n in toate cele 4 colturi, ca 2 triunghiuri: a-b-c si a-c-d.
 static void AddQuad(std::vector<VertexFormat> &vertices, std::vector<unsigned int> &indices,
@@ -106,7 +104,6 @@ static void AddQuad(std::vector<VertexFormat> &vertices, std::vector<unsigned in
 }
 
 
-// Primitive generate in cod
 Mesh* meshes_tema2::CreateBox(const std::string &name, glm::vec3 color)
 {
     std::vector<VertexFormat> vertices;
@@ -152,7 +149,6 @@ Mesh* meshes_tema2::CreateBox(const std::string &name, glm::vec3 color)
 }
 
 
-// Primitive generate in cod
 Mesh* meshes_tema2::CreateCone(const std::string &name, int slices, glm::vec3 color)
 {
     const float PI = 3.14159265358979f;
@@ -221,7 +217,6 @@ Mesh* meshes_tema2::CreateCone(const std::string &name, int slices, glm::vec3 co
 }
 
 
-// Primitive generate in cod
 Mesh* meshes_tema2::CreateTriangularPrism(const std::string &name, glm::vec3 color)
 {
     std::vector<VertexFormat> vertices;
@@ -291,7 +286,7 @@ Mesh* meshes_tema2::CreateTriangularPrism(const std::string &name, glm::vec3 col
 }
 
 
-// Primitive generate in cod (folosit la bara de durabilitate)
+// Dreptunghi folosit la bara de durabilitate
 Mesh* meshes_tema2::CreateRect(const std::string &name, glm::vec3 color)
 {
     std::vector<VertexFormat> vertices;
