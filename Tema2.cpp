@@ -3,7 +3,6 @@
 
 #include <vector>
 #include <string>
-#include <iostream>
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
@@ -415,7 +414,6 @@ void Tema2::RegisterHit(int id, float damage)
     // Era atins si in cadrul anterior -> acelasi contact, nu mai scadem
     if (touchingPrev.count(id) == 0) {
         hp -= damage;
-        cout << "Impact (id " << id << "): -" << damage << " -> durabilitate " << hp << endl;
     }
 }
 
@@ -690,7 +688,6 @@ void Tema2::ResetGame()
 
     shipAlive = true;
     freeCamera = false;
-    cout << "Joc nou: durabilitate " << hp << endl;
 }
 
 
@@ -746,7 +743,6 @@ void Tema2::Update(float deltaTimeSeconds)
     if (shipAlive && hp <= 0) {
         shipAlive = false;
         freeCamera = true;      // camera ramane unde era si devine libera
-        cout << "Nava distrusa! Mod spectator: click dreapta + WASD/QE + mouse, R = joc nou" << endl;
     }
 
     // Animatiile de disparitie
