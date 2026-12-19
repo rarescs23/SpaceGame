@@ -30,4 +30,10 @@ namespace meshes_tema2
     // Dreptunghi in [0,1] x [0,1] (planul z = 0), ancorat in coltul stanga-jos:
     // scalat pe X se scurteaza din dreapta (bara de durabilitate).
     Mesh* CreateRect(const std::string &name, glm::vec3 color);
+
+    // A8: inel plat in planul XZ (y = 0), intre raza interioara si cea exterioara.
+    // Pentru fiecare unghi: un varf exterior + unul interior; prima pereche se repeta
+    // la final; desenat cu GL_TRIANGLE_STRIP.
+    Mesh* CreateRing(const std::string &name, float innerRadius, float outerRadius,
+                     int slices, glm::vec3 color);
 }

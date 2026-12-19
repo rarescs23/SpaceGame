@@ -50,6 +50,14 @@ namespace m1
         // Etapa 2: pozitia curenta in lume a corpului bodies[index] (refolosita la coliziuni)
         glm::vec3 WorldPos(int index) const;
 
+        // A8: inel pe planeta 2 (in bodies: 0 = Soarele, 1 = planeta 1, 2 = satelitul ei, 3 = planeta 2)
+        static constexpr int RING_BODY_INDEX = 3;
+        // Raze alese intre raza planetei (2.5) si cel mai apropiat punct al satelitului ei
+        // (orbita 4.5 - raza 0.6 = 3.9), ca satelitul sa nu treaca prin inel
+        static constexpr float RING_INNER = 3.0f;
+        static constexpr float RING_OUTER = 3.8f;
+        static constexpr float RING_TILT = 0.35f;       // inclinare pe OX (radiani), doar estetic
+
         // Etapa 3: nava (botul pe +z); fiecare piesa = shipMatrix * matricea ei locala
         void RenderShip(const glm::mat4 &shipMatrix);
         // Etapa 3: raza sferei de coliziune a navei: cel mai departat punct e varful aripii,
@@ -162,5 +170,13 @@ namespace m1
 
         // Etapa 9: R in modul spectator - scena noua, nava noua intr-un loc liber, hp = 100
         void ResetGame();
+
+        // A6: particule la distrugerea asteroizilor
+        std::vector<tema2::Particle> particles;
+        static constexpr int PARTICLE_COUNT = 16;       // cel putin 10, cere enuntul
+        // Creeaza fragmentele in jurul punctului de impact, in culoarea asteroidului
+        void SpawnParticles(const glm::vec3 &impactPoint, const glm::vec3 &color);
+        // Misca fragmentele, le scade viata si le sterge pe cele expirate
+        void UpdateParticles(float deltaTime);
     };
 }   // namespace m1

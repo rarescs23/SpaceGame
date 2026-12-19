@@ -40,4 +40,15 @@ namespace tema2
         glm::vec3 direction;    // fixata la lansare, lungime 1
         float traveled;         // distanta parcursa (dispare la distanta maxima)
     };
+
+    // A6: fragment desprins dintr-un asteroid distrus (doar vizual, fara coliziuni)
+    struct Particle
+    {
+        glm::vec3 pos;
+        glm::vec3 velocity;     // directie aleatoare * viteza
+        glm::vec3 color;
+        float size;             // latura cubului la nastere
+        float life;             // secunde ramase
+        float maxLife;          // durata totala (pentru micsorare: size * life / maxLife)
+    };
 }   // namespace tema2

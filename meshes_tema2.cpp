@@ -306,3 +306,38 @@ Mesh* meshes_tema2::CreateRect(const std::string &name, glm::vec3 color)
     mesh->InitFromData(vertices, indices);
     return mesh;
 }
+
+
+// A8: inel planetar generat procedural (banda intre doua cercuri concentrice)
+Mesh* meshes_tema2::CreateRing(const std::string &name, float innerRadius, float outerRadius,
+                               int slices, glm::vec3 color)
+{
+    const float PI = 3.14159265358979f;
+    std::vector<VertexFormat> vertices;
+    std::vector<unsigned int> indices;
+
+    // Inelul e plat, in planul XZ, deci normala e aceeasi peste tot: in sus
+    glm::vec3 normal(0, 1, 0);
+
+    // j merge pana la slices inclusiv: ultima pereche (phi = 2*PI) e aceeasi cu prima,
+    // ca banda sa se inchida
+    for (int j = 0; j <= slices; j++) {
+        float phi = 2.0f * PI * j / slices;
+        glm::vec3 direction(cosf(phi), 0, sinf(phi));
+
+        unsigned int indexOuter = vertices.size();
+        vertices.push_back(VertexFormat(direction * outerRadius, color, normal));
+        indices.push_back(indexOuter);
+
+        unsigned int indexInner = vertices.size();
+        vertices.push_back(VertexFormat(direction * innerRadius, color, normal));
+        indices.push_back(indexInner);
+    }
+
+    // GL_TRIANGLE_STRIP: fiecare varf nou formeaza un triunghi cu cele doua dinaintea lui
+    // (exterior0, interior0, exterior1), (interior0, exterior1, interior1), ...
+    Mesh *mesh = new Mesh(name);
+    mesh->SetDrawMode(GL_TRIANGLE_STRIP);
+    mesh->InitFromData(vertices, indices);
+    return mesh;
+}

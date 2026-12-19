@@ -70,6 +70,11 @@ void Tema2::Init()
         Mesh *m = meshes_tema2::CreateRect("rect", glm::vec3(1));
         meshes[m->GetMeshID()] = m;
     }
+    {
+        // A8: inelul planetar
+        Mesh *m = meshes_tema2::CreateRing("ring", RING_INNER, RING_OUTER, 64, glm::vec3(1));
+        meshes[m->GetMeshID()] = m;
+    }
 
     // Etapa 2: sistemul solar
     InitSolarSystem();
@@ -565,6 +570,7 @@ void Tema2::UpdateProjectiles(float deltaTime)
                 a.dying = true;
                 a.dyingTime = 0;
                 hit = true;
+                SpawnParticles(p.pos, a.color);     // A6: fragmente din punctul de impact
             }
         }
 
@@ -610,6 +616,49 @@ void Tema2::UpdateDying(float deltaTime)
 }
 
 
+// A6: fragmentele unui asteroid distrus
+void Tema2::SpawnParticles(const glm::vec3 &impactPoint, const glm::vec3 &color)
+{
+    for (int i = 0; i < PARTICLE_COUNT; i++) {
+        tema2::Particle pt;
+
+        // Directie aleatoare in toate sensurile (ca la asteroizi: vector in [-1, 1]^3, normalizat)
+        glm::vec3 direction(0, 0, 0);
+        while (glm::length(direction) < 0.1f) {
+            direction = glm::vec3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+        }
+        direction = glm::normalize(direction);
+
+        // Pornesc din apropierea punctului de impact si se indeparteaza de el
+        pt.pos = impactPoint + direction * RandomFloat(0.0f, 0.5f);
+        pt.velocity = direction * RandomFloat(5.0f, 15.0f);
+        pt.size = RandomFloat(0.15f, 0.4f);
+        pt.maxLife = RandomFloat(0.6f, 1.2f);
+        pt.life = pt.maxLife;
+
+        // Culoarea asteroidului, usor mai deschisa sau mai inchisa pentru fiecare fragment
+        pt.color = glm::clamp(color * RandomFloat(0.8f, 1.3f), glm::vec3(0), glm::vec3(1));
+
+        particles.push_back(pt);
+    }
+}
+
+
+// A6: miscarea, micsorarea (la desenare) si disparitia fragmentelor
+void Tema2::UpdateParticles(float deltaTime)
+{
+    for (tema2::Particle &pt : particles) {
+        pt.pos += pt.velocity * deltaTime;
+        pt.life -= deltaTime;
+    }
+
+    // Fragmentele expirate dispar complet (acelasi tipar ca la proiectile)
+    particles.erase(std::remove_if(particles.begin(), particles.end(),
+                                   [](const tema2::Particle &pt) { return pt.life <= 0; }),
+                    particles.end());
+}
+
+
 // Etapa 9: restart din modul spectator
 void Tema2::ResetGame()
 {
@@ -624,6 +673,7 @@ void Tema2::ResetGame()
     InitAsteroids();
     InitAutoShips();
     projectiles.clear();
+    particles.clear();     // A6
 
     hp = MAX_HP;
     touchingNow.clear();
@@ -695,6 +745,9 @@ void Tema2::Update(float deltaTimeSeconds)
     // ---------- 5. Etapa 9: animatiile de disparitie ----------
     UpdateDying(deltaTimeSeconds);
 
+    // A6: fragmentele asteroizilor distrusi
+    UpdateParticles(deltaTimeSeconds);
+
     // ---------- 6. Etapa 5: camera, dupa pozitia finala a navei ----------
     if (!freeCamera) {
         UpdateFollowCamera();
@@ -709,6 +762,15 @@ void Tema2::Update(float deltaTimeSeconds)
         model = glm::rotate(model, b.spin, glm::vec3(0, 1, 0));
         model = glm::scale(model, glm::vec3(b.radius));
         RenderColored(meshes["sphere"], model, b.color, b.emissive);
+    }
+
+    // A8: inelul planetar - urmeaza pozitia planetei (WorldPos), usor inclinat.
+    // Desenat cu culoare plina (emissive), ca sa se vada la fel din ambele parti
+    // (culling-ul e oprit, deci ambele fete sunt desenate). Doar vizual: fara coliziuni.
+    {
+        glm::mat4 model = glm::translate(glm::mat4(1), WorldPos(RING_BODY_INDEX));
+        model = glm::rotate(model, RING_TILT, glm::vec3(1, 0, 0));
+        RenderColored(meshes["ring"], model, glm::vec3(0.65f, 0.75f, 0.95f), true);
     }
 
     // Etapa 6: asteroizii - aceeasi sfera unitate, scalata la raza fiecaruia
@@ -730,6 +792,14 @@ void Tema2::Update(float deltaTimeSeconds)
         model = glm::rotate(model, yaw, glm::vec3(0, 1, 0));
         model = glm::scale(model, glm::vec3(scale));
         RenderShip(model);
+    }
+
+    // A6: fragmentele - cuburi mici care se micsoreaza pe masura ce le scade viata
+    for (const tema2::Particle &pt : particles) {
+        float scale = pt.size * (pt.life / pt.maxLife);
+        glm::mat4 model = glm::translate(glm::mat4(1), pt.pos);
+        model = glm::scale(model, glm::vec3(scale));
+        RenderColored(meshes["box"], model, pt.color);
     }
 
     // Etapa 9: proiectilele - sfere mici, galbene, cu culoare plina (usor de vazut)

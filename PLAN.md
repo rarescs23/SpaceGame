@@ -104,8 +104,8 @@ De preferat cele care extind direct codul existent (A4 modifică doar Etapa 4, A
 | Cerință | Punctaj | Ales? |
 |---|---|---|
 | A4 – inerție + frânare | 15 | [x] gata (Space = frână, tragerea doar cu click stânga) |
-| A8 – inel planetar | 10 | [ ] |
-| A6 – particule la distrugerea asteroizilor | 15 | [ ] |
+| A8 – inel planetar | 10 | [x] gata (pe planeta 2, `CreateRing` cu GL_TRIANGLE_STRIP) |
+| A6 – particule la distrugerea asteroizilor | 15 | [x] gata (16 cuburi din punctul de impact, viață 0.6–1.2 s) |
 | A7 – fundal sferic cu gradient | 15 | [ ] |
 | A1 – planete colorate cu noise | 20 | [ ] |
 | A2 – asteroizi deformați (rezervă / bonus) | 20 | [ ] |
