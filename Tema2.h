@@ -171,6 +171,10 @@ namespace m1
         // Etapa 9: R in modul spectator - scena noua, nava noua intr-un loc liber, hp = 100
         void ResetGame();
 
+        // A7: fundal sferic cu gradient, centrat in camera
+        static constexpr float SKY_RADIUS = 400.0f;     // sub planul indepartat (500)
+        void RenderSky();
+
         // A6: particule la distrugerea asteroizilor
         std::vector<tema2::Particle> particles;
         static constexpr int PARTICLE_COUNT = 16;       // cel putin 10, cere enuntul

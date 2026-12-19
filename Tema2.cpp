@@ -45,6 +45,15 @@ void Tema2::Init()
         shaders[shader->GetName()] = shader;
     }
 
+    // A7: shader pentru cer (gradient dupa directia de privire)
+    {
+        Shader *shader = new Shader("SkyShader");
+        shader->AddShader(PATH_JOIN(window->props.selfDir, SOURCE_PATH::M1, "Tema2", "shaders", "SkyVertexShader.glsl"), GL_VERTEX_SHADER);
+        shader->AddShader(PATH_JOIN(window->props.selfDir, SOURCE_PATH::M1, "Tema2", "shaders", "SkyFragmentShader.glsl"), GL_FRAGMENT_SHADER);
+        shader->CreateAndLink();
+        shaders[shader->GetName()] = shader;
+    }
+
     // Etapa 1: mesh-uri generate in cod (culoarea reala vine din uniforma object_color)
     {
         Mesh *m = meshes_tema2::CreateSphere("sphere", 1.0f, 32, 48, glm::vec3(1));
@@ -755,6 +764,9 @@ void Tema2::Update(float deltaTimeSeconds)
 
     // ---------- 7. Desenarea ----------
 
+    // A7: cerul primul, fara scriere in depth buffer -> restul scenei se deseneaza peste el
+    RenderSky();
+
     // Etapa 2: Soarele, planetele si satelitii
     for (int i = 0; i < (int)bodies.size(); i++) {
         const tema2::CelestialBody &b = bodies[i];
@@ -848,6 +860,36 @@ void Tema2::DrawMesh(Mesh *mesh, const glm::mat4 &modelMatrix, const glm::mat4 &
 
     glBindVertexArray(mesh->GetBuffers()->m_VAO);
     glDrawElements(mesh->GetDrawMode(), static_cast<int>(mesh->indices.size()), GL_UNSIGNED_INT, 0);
+}
+
+
+// A7: sfera cerului - urmeaza camera, deci pare la infinit oriunde ai zbura
+void Tema2::RenderSky()
+{
+    Shader *shader = shaders["SkyShader"];
+    if (!shader || !shader->GetProgramID())
+        return;
+
+    glm::mat4 model = glm::translate(glm::mat4(1), camera->position);
+    model = glm::scale(model, glm::vec3(SKY_RADIUS));
+
+    glUseProgram(shader->program);
+    glUniformMatrix4fv(glGetUniformLocation(shader->program, "Model"), 1, GL_FALSE, glm::value_ptr(model));
+    glUniformMatrix4fv(glGetUniformLocation(shader->program, "View"), 1, GL_FALSE, glm::value_ptr(camera->GetViewMatrix()));
+    glUniformMatrix4fv(glGetUniformLocation(shader->program, "Projection"), 1, GL_FALSE, glm::value_ptr(projectionMatrix));
+
+    // Jos: aproape negru; orizont: albastru-violet; sus: mov
+    glUniform3f(glGetUniformLocation(shader->program, "color_bottom"), 0.01f, 0.01f, 0.04f);
+    glUniform3f(glGetUniformLocation(shader->program, "color_horizon"), 0.10f, 0.08f, 0.25f);
+    glUniform3f(glGetUniformLocation(shader->program, "color_top"), 0.22f, 0.06f, 0.30f);
+
+    // Cerul nu scrie adancime: nu acopera nimic din ce se deseneaza dupa el.
+    // Culling-ul e oprit in scena, deci se vede si fata interioara a sferei.
+    glDepthMask(GL_FALSE);
+    Mesh *mesh = meshes["sphere"];
+    glBindVertexArray(mesh->GetBuffers()->m_VAO);
+    glDrawElements(mesh->GetDrawMode(), static_cast<int>(mesh->indices.size()), GL_UNSIGNED_INT, 0);
+    glDepthMask(GL_TRUE);
 }
 
 
