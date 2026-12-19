@@ -107,7 +107,7 @@ De preferat cele care extind direct codul existent (A4 modifică doar Etapa 4, A
 | A8 – inel planetar | 10 | [x] gata (pe planeta 2, `CreateRing` cu GL_TRIANGLE_STRIP) |
 | A6 – particule la distrugerea asteroizilor | 15 | [x] gata (16 cuburi din punctul de impact, viață 0.6–1.2 s) |
 | A7 – fundal sferic cu gradient | 15 | [x] gata (SkyShader, sfera R=400 centrata in camera, depth mask oprit) |
-| A1 – planete colorate cu noise | 20 | [ ] |
+| A1 – planete colorate cu noise | 20 | renunțat (greu de explicat la prezentare; nu e necesar pentru nota țintă) |
 | A2 – asteroizi deformați (rezervă / bonus) | 20 | [ ] |
 
 ## Etapa 11 – Finisare și predare (zilele 13–14)
